@@ -83,28 +83,40 @@
                     </section>
 
                     <aside id="adminPanel" class="admin-panel" style="display: none;">
-                        <div class="panel-head">
-                            <h2>계정 관리</h2>
+                        <div class="admin-layout">
+                            <div id="onlineUsersSection" class="online-section" style="display: none;">
+                                <div class="online-head">
+                                    <h2>현재 접속자</h2>
+                                    <span id="onlineCount" class="online-count">0명</span>
+                                </div>
+                                <ul id="onlineUserList" class="online-list"></ul>
+                            </div>
+
+                            <div class="panel-head">
+                                <h2>계정 관리</h2>
+                            </div>
+
+                            <form id="createAccountForm" class="admin-form">
+                                <select id="newRole">
+                                    <option value="user">플레이어</option>
+                                    <option value="admin">관리자</option>
+                                </select>
+                                <input type="text" id="newDisplayName" placeholder="표시 이름" autocomplete="off" style="display: none;">
+                                <input type="text" id="newUsername" placeholder="이름" autocomplete="off" required>
+                                <input type="text" id="newPassword" placeholder="비밀번호" autocomplete="off" style="display: none;">
+                                <button type="submit" class="btn-primary btn-compact">추가</button>
+                            </form>
+
+                            <ul id="userList" class="user-list"></ul>
                         </div>
-
-                        <form id="createAccountForm" class="admin-form">
-                            <select id="newRole">
-                                <option value="user">플레이어</option>
-                                <option value="admin">관리자</option>
-                            </select>
-                            <input type="text" id="newDisplayName" placeholder="표시 이름" autocomplete="off" style="display: none;">
-                            <input type="text" id="newUsername" placeholder="이름" autocomplete="off" required>
-                            <input type="text" id="newPassword" placeholder="비밀번호" autocomplete="off" style="display: none;">
-                            <button type="submit" class="btn-primary btn-compact">추가</button>
-                        </form>
-
-                        <ul id="userList" class="user-list"></ul>
                     </aside>
                 </main>
             </div>
         </div>
     </div>
 
+    <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-database-compat.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
