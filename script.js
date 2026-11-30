@@ -38,7 +38,7 @@ const isFirebaseEnabled =
 const TURN_LIMIT_MS = 30000;
 const MAX_WRONG_STREAK = 5;
 const HANBANG_PROTECT_WORDS = 10;
-const MIN_STARTER_CHAR_WORDS = 300; // 이을 수 있는 단어 최소 300개 기준
+const MIN_STARTER_CHAR_WORDS = 300;
 
 let db = null;
 let usersCache = [];
@@ -186,14 +186,14 @@ function playWinSound() {
     playTone(523.25, 0.11, 'triangle', 0.09, 0);
     playTone(659.25, 0.11, 'triangle', 0.09, 0.1);
     playTone(783.99, 0.11, 'triangle', 0.09, 0.2);
-    playTone(1046.5, 0.34, 'triangle', 0.11, 0.3);
+    playTone(1046.5, 0.38, 'triangle', 0.12, 0.3);
 }
 
 function playLoseSound() {
     playTone(392.0, 0.16, 'triangle', 0.09, 0);
     playTone(349.23, 0.16, 'triangle', 0.09, 0.15);
     playTone(329.63, 0.18, 'triangle', 0.09, 0.30);
-    playTone(261.63, 0.35, 'triangle', 0.09, 0.45);
+    playTone(261.63, 0.38, 'triangle', 0.09, 0.45);
 }
 
 const LOBBY_MELODY = [
@@ -289,6 +289,37 @@ function triggerWrongVisual() {
     });
 }
 
+function spawnVictoryConfetti(containerEl) {
+    if (!containerEl) return;
+    const existing = containerEl.querySelector('.confetti-layer');
+    if (existing) existing.remove();
+
+    const layer = document.createElement('div');
+    layer.className = 'confetti-layer';
+
+    const colors = ['#F37570', '#EA605A', '#FAD5D3', '#1A1A1A', '#EFECE6'];
+    const count = 38;
+
+    for (let i = 0; i < count; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        const w = 5 + Math.random() * 6;
+        const h = 7 + Math.random() * 8;
+        piece.style.width = `${w}px`;
+        piece.style.height = `${h}px`;
+        piece.style.left = `${Math.random() * 96}%`;
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = `${1.2 + Math.random() * 1.4}s`;
+        piece.style.animationDelay = `${Math.random() * 0.4}s`;
+        layer.appendChild(piece);
+    }
+
+    containerEl.appendChild(layer);
+    setTimeout(() => {
+        if (layer.parentNode) layer.remove();
+    }, 2800);
+}
+
 // 단어 사전 + 시작 글자별 색인
 let WORD_SET = null;
 let START_CHAR_MAP = null;
@@ -340,7 +371,7 @@ function getTabId() {
     return tabId;
 }
 
-// 한국어 두음법칙 적용 (원래 글자 + 변환 가능 글자 배열 반환)
+// 한국어 두음법칙 적용
 function getAllowedStartChars(ch) {
     if (!ch) return [];
     const results = [ch];
@@ -366,7 +397,6 @@ function getAllowedStartChars(ch) {
     return results;
 }
 
-// 한 글자로 시작(두음법칙 포함)할 수 있는 전체 단어 개수 반환
 function countFollowUpWords(ch) {
     ensureDictionaryBuilt();
     const starts = getAllowedStartChars(ch);
@@ -378,7 +408,7 @@ function countFollowUpWords(ch) {
     return count;
 }
 
-// 한방단어 판별 엔진
+// 한방단어 판별 엔진: 끝 글자(두음법칙 포함)로 이을 수 있는 미사용 단어가 0개면 true
 function isHanbangWord(word, usedWordsObj) {
     ensureDictionaryBuilt();
     const lastChar = word[word.length - 1];
@@ -411,7 +441,6 @@ function pickStarterChar() {
 
         const totalFollowUps = countFollowUpWords(ch);
         if (totalFollowUps >= MIN_STARTER_CHAR_WORDS) {
-            // 초기 10단어 한방단어 금지 기간 동안 이어갈 수 있는 일반 단어가 존재하는지 확인
             if (list.some(w => !isHanbangWord(w, {}))) {
                 candidates.push(ch);
             }
@@ -422,7 +451,6 @@ function pickStarterChar() {
         return candidates[Math.floor(Math.random() * candidates.length)];
     }
 
-    // 사전 용량이 작아 300개 넘는 글자가 없을 때 가장 많이 이을 수 있는 글자로 폴백
     let bestChar = '';
     let bestCount = 0;
     for (const [ch] of START_CHAR_MAP.entries()) {
@@ -868,8 +896,10 @@ async function submitWord(rawWord) {
         errorReason = '이미 사용한 단어입니다.';
     }
 
+    const isHanbang = !errorReason ? isHanbangWord(word, game.usedWords) : false;
+
     // 처음 10단어 동안은 한방단어 금지
-    if (!errorReason && playedCount < HANBANG_PROTECT_WORDS && isHanbangWord(word, game.usedWords)) {
+    if (!errorReason && playedCount < HANBANG_PROTECT_WORDS && isHanbang) {
         errorReason = `한방단어 금지 기간(10단어 미만)입니다! 이어지는 단어를 입력하세요.`;
     }
 
@@ -914,14 +944,45 @@ async function submitWord(rawWord) {
             return;
         }
 
+        // 정답 등록
         localGameError = '';
         pendingWrongAnim = false;
-        const nextTurn = myRole === 'owner' ? 'challenger' : 'owner';
         const nextHistory = [...history, {
             player: myRole,
             name: currentUser.name || currentUser.username,
             word: word
         }];
+
+        // 10단어 보호기간 이후 한방단어 입력 시 -> 자동 승리 종료
+        if (playedCount >= HANBANG_PROTECT_WORDS && isHanbang) {
+            if (isFirebaseEnabled && db) {
+                await db.ref('wordchain/activeGame').update({
+                    lastWord: word,
+                    [`usedWords/${toSafeKey(word)}`]: true,
+                    history: nextHistory,
+                    [`wrongStreaks/${myRole}`]: 0,
+                    status: 'finished',
+                    winner: myRole,
+                    endReason: 'hanbang'
+                });
+            } else {
+                activeGameCache.lastWord = word;
+                if (!activeGameCache.usedWords) activeGameCache.usedWords = {};
+                activeGameCache.usedWords[toSafeKey(word)] = true;
+                activeGameCache.history = nextHistory;
+                activeGameCache.wrongStreaks[myRole] = 0;
+                activeGameCache.status = 'finished';
+                activeGameCache.winner = myRole;
+                activeGameCache.endReason = 'hanbang';
+                localStorage.setItem('gameSiteWordChainActive', JSON.stringify(activeGameCache));
+                processGameAudioTransitions();
+                renderGameBoard();
+            }
+            return;
+        }
+
+        // 일반 턴 진행
+        const nextTurn = myRole === 'owner' ? 'challenger' : 'owner';
 
         if (isFirebaseEnabled && db) {
             await db.ref('wordchain/activeGame').update({
@@ -1131,14 +1192,16 @@ function renderGameBoard() {
         const reasonMap = {
             timeout: '30초 시간 초과',
             forfeit: '기권',
-            five_wrong: '5회 연속 오답'
+            five_wrong: '5회 연속 오답',
+            hanbang: '한방단어 적중'
         };
         const winnerName = game.winner === 'owner' ? game.owner?.name : game.challenger?.name;
 
         gameBoardEl.innerHTML = '';
 
         const wrap = document.createElement('div');
-        wrap.className = 'match-wrap';
+        const isDefeatWrap = !isPlaying && myRole && game.winner !== myRole;
+        wrap.className = isDefeatWrap ? 'match-wrap is-defeat-wrap' : 'match-wrap';
 
         const scoreboard = document.createElement('div');
         scoreboard.className = 'match-scoreboard';
@@ -1167,12 +1230,22 @@ function renderGameBoard() {
             wrap.appendChild(banner);
         } else {
             const resultBanner = document.createElement('div');
-            resultBanner.className = 'result-banner';
+            const isMyWin = myRole && game.winner === myRole;
+            resultBanner.className = isMyWin
+                ? 'result-banner is-victory'
+                : (myRole ? 'result-banner is-defeat' : 'result-banner');
 
             const resultText = document.createElement('div');
             resultText.className = 'result-text';
+
+            const tagText = isMyWin ? '승리' : (myRole ? '패배' : '종료');
+            const tagClass = isMyWin ? 'result-tag is-win' : 'result-tag is-lose';
+
             resultText.innerHTML = `
-                <strong>${escapeHtml(winnerName || '')} 승리</strong>
+                <div class="result-headline">
+                    <strong>${escapeHtml(winnerName || '')} 승리</strong>
+                    ${myRole ? `<span class="${tagClass}">${tagText}</span>` : ''}
+                </div>
                 <span>사유: ${reasonMap[game.endReason] || '종료'} · 총 ${playedCount}단어</span>
             `;
             resultBanner.appendChild(resultText);
@@ -1186,6 +1259,11 @@ function renderGameBoard() {
                 resultBanner.appendChild(closeBtn);
             }
             wrap.appendChild(resultBanner);
+
+            // 승리자에게 꽃가루 애니메이션 발동
+            if (isMyWin) {
+                setTimeout(() => spawnVictoryConfetti(gameBoardEl), 40);
+            }
         }
 
         // 카톡형 채팅 말풍선 렌더링
