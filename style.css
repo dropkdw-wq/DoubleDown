@@ -1056,8 +1056,7 @@ input:-webkit-autofill:focus {
     }
 
     .btn-corner {
-        left: auto;
-        right: 20px;
+        left: 20px;
         bottom: 18px;
     }
 

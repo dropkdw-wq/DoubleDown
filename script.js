@@ -63,7 +63,7 @@ let prevPlayedCount = 0;
 let lastTickSecond = -1;
 
 // =========================================================
-// Web Audio API 사운드 엔진 (배경음악 + 전체 효과음)
+// Web Audio API 사운드 엔진 (항상 켜진 상태로 동작)
 // =========================================================
 let audioCtx = null;
 let bgmTimer = null;
@@ -408,7 +408,7 @@ function countFollowUpWords(ch) {
     return count;
 }
 
-// 한방단어 판별 엔진: 끝 글자(두음법칙 포함)로 이을 수 있는 미사용 단어가 0개면 true
+// 한방단어 판별 엔진
 function isHanbangWord(word, usedWordsObj) {
     ensureDictionaryBuilt();
     const lastChar = word[word.length - 1];
@@ -1260,7 +1260,6 @@ function renderGameBoard() {
             }
             wrap.appendChild(resultBanner);
 
-            // 승리자에게 꽃가루 애니메이션 발동
             if (isMyWin) {
                 setTimeout(() => spawnVictoryConfetti(gameBoardEl), 40);
             }
