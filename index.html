@@ -57,6 +57,7 @@
             </div>
 
             <button type="button" id="showAdminLoginBtn" class="btn-corner">관리자</button>
+            <button type="button" id="bgmToggleLogin" class="btn-corner-right">음악 ON</button>
         </div>
 
         <div id="mainView" style="display: none;">
@@ -68,30 +69,22 @@
                     </div>
                     <div class="user-bar">
                         <span id="userDisplay" class="user-name"></span>
+                        <button type="button" id="bgmToggleBtn" class="btn-outline">음악 ON</button>
                         <button id="logoutBtn" class="btn-outline">로그아웃</button>
                     </div>
                 </header>
 
                 <main class="workspace">
                     <section class="stage-panel">
-                        <div class="panel-head">
-                            <h2>진행 보드</h2>
+                        <div class="panel-head stage-head">
+                            <h2>끝말잇기</h2>
+                            <span id="gameStatusTag" class="status-tag">대기 중</span>
                         </div>
-                        <div class="stage-placeholder">
-                            <span class="ratio-caption">진행 중인 게임이 없습니다.</span>
-                        </div>
+                        <div id="gameBoard" class="game-board"></div>
                     </section>
 
                     <aside id="adminPanel" class="admin-panel" style="display: none;">
                         <div class="admin-layout">
-                            <div id="onlineUsersSection" class="online-section" style="display: none;">
-                                <div class="online-head">
-                                    <h2>현재 접속자</h2>
-                                    <span id="onlineCount" class="online-count">0명</span>
-                                </div>
-                                <ul id="onlineUserList" class="online-list"></ul>
-                            </div>
-
                             <div class="panel-head">
                                 <h2>계정 관리</h2>
                             </div>
@@ -117,6 +110,7 @@
 
     <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-database-compat.js"></script>
+    <script src="words.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
