@@ -38,7 +38,7 @@ const isFirebaseEnabled =
 const TURN_LIMIT_MS = 30000;
 const MAX_WRONG_STREAK = 5;
 const HANBANG_PROTECT_WORDS = 10;
-const MIN_STARTER_CHAR_WORDS = 100;
+const MIN_STARTER_CHAR_WORDS = 300; // 이을 수 있는 단어 최소 300개 기준
 
 let db = null;
 let usersCache = [];
@@ -55,7 +55,6 @@ let lastTurnKey = '';
 let localGameError = '';
 let pendingWrongAnim = false;
 
-// 실시간 이벤트 효과음 중복 방지용 상태 추적
 let feedInitialized = false;
 let challengeFeedInitialized = false;
 let prevChallengeCount = 0;
@@ -69,8 +68,7 @@ let lastTickSecond = -1;
 let audioCtx = null;
 let bgmTimer = null;
 let bgmStep = 0;
-let currentBgmMode = 'lobby'; // 'lobby' | 'game'
-let isSoundEnabled = localStorage.getItem('gameSiteSound') !== 'off';
+let currentBgmMode = 'lobby';
 
 function getAudioContext() {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -85,7 +83,6 @@ function getAudioContext() {
 }
 
 function playTone(freq, duration, type = 'sine', volume = 0.08, delay = 0, slideToFreq = null) {
-    if (!isSoundEnabled) return;
     try {
         const ctx = getAudioContext();
         if (!ctx || ctx.state !== 'running') return;
@@ -117,24 +114,20 @@ function playTone(freq, duration, type = 'sine', volume = 0.08, delay = 0, slide
     } catch (e) {}
 }
 
-// 버튼 클릭음
 function playClickSound() {
     playTone(620, 0.045, 'triangle', 0.06, 0, 420);
 }
 
-// 로그인 성공음
 function playLoginSound() {
     playTone(523.25, 0.12, 'triangle', 0.08, 0);
     playTone(783.99, 0.18, 'triangle', 0.08, 0.09);
 }
 
-// 도전 요청 / 수신 알림음
 function playChallengeSound() {
     playTone(659.25, 0.12, 'sine', 0.09, 0);
     playTone(987.77, 0.22, 'sine', 0.09, 0.1);
 }
 
-// 게임 시작 팡파레
 function playGameStartSound() {
     playTone(523.25, 0.1, 'triangle', 0.08, 0);
     playTone(659.25, 0.1, 'triangle', 0.08, 0.08);
@@ -142,20 +135,16 @@ function playGameStartSound() {
     playTone(1046.5, 0.24, 'triangle', 0.09, 0.24);
 }
 
-// 정답(단어 전송) 말풍선 팝 사운드
 function playWordSuccessSound() {
     playTone(587.33, 0.07, 'sine', 0.09, 0, 880);
     playTone(880, 0.09, 'sine', 0.07, 0.06);
 }
 
-// 마지막 10초 시계 틱 사운드
 function playTickSound() {
     playTone(920, 0.035, 'triangle', 0.045, 0, 700);
 }
 
-// 오답 효과음 ("땡!")
 function playWrongSound() {
-    if (!isSoundEnabled) return;
     try {
         const ctx = getAudioContext();
         if (!ctx) return;
@@ -193,7 +182,6 @@ function playWrongSound() {
     } catch (e) {}
 }
 
-// 승리 / 패배 효과음
 function playWinSound() {
     playTone(523.25, 0.11, 'triangle', 0.09, 0);
     playTone(659.25, 0.11, 'triangle', 0.09, 0.1);
@@ -208,7 +196,6 @@ function playLoseSound() {
     playTone(261.63, 0.35, 'triangle', 0.09, 0.45);
 }
 
-// 배경음악(BGM) 패턴 시퀀서
 const LOBBY_MELODY = [
     523.25, 0, 659.25, 783.99, 659.25, 0, 587.33, 523.25,
     440.00, 0, 523.25, 659.25, 587.33, 0, 493.88, 0,
@@ -236,7 +223,7 @@ const GAME_BASS = [
 ];
 
 function runBgmTick() {
-    if (!isSoundEnabled || document.hidden || !audioCtx || audioCtx.state !== 'running') return;
+    if (document.hidden || !audioCtx || audioCtx.state !== 'running') return;
 
     const isGameMode = currentBgmMode === 'game';
     const melody = isGameMode ? GAME_MELODY : LOBBY_MELODY;
@@ -261,8 +248,6 @@ function restartBgmLoop() {
         clearInterval(bgmTimer);
         bgmTimer = null;
     }
-    if (!isSoundEnabled) return;
-
     const intervalMs = currentBgmMode === 'game' ? 230 : 320;
     bgmTimer = setInterval(runBgmTick, intervalMs);
 }
@@ -274,35 +259,7 @@ function setBgmMode(mode) {
     restartBgmLoop();
 }
 
-function updateSoundButtonsUI() {
-    const btnMain = document.getElementById('bgmToggleBtn');
-    const btnLogin = document.getElementById('bgmToggleLogin');
-    const text = isSoundEnabled ? '음악 ON' : '음악 OFF';
-
-    [btnMain, btnLogin].forEach(btn => {
-        if (!btn) return;
-        btn.textContent = text;
-        btn.classList.toggle('is-muted', !isSoundEnabled);
-    });
-}
-
-function toggleSound() {
-    isSoundEnabled = !isSoundEnabled;
-    localStorage.setItem('gameSiteSound', isSoundEnabled ? 'on' : 'off');
-    updateSoundButtonsUI();
-
-    if (isSoundEnabled) {
-        getAudioContext();
-        restartBgmLoop();
-        playClickSound();
-    } else if (bgmTimer) {
-        clearInterval(bgmTimer);
-        bgmTimer = null;
-    }
-}
-
 function unlockAudioOnFirstGesture() {
-    if (!isSoundEnabled) return;
     getAudioContext();
     if (!bgmTimer) {
         restartBgmLoop();
@@ -315,7 +272,6 @@ document.addEventListener('keydown', unlockAudioOnFirstGesture, { passive: true 
 document.addEventListener('click', function(e) {
     const btn = e.target.closest('button');
     if (!btn) return;
-    if (btn.id === 'bgmToggleBtn' || btn.id === 'bgmToggleLogin') return;
     playClickSound();
 });
 
@@ -333,7 +289,7 @@ function triggerWrongVisual() {
     });
 }
 
-// 단어 사전 + 시작 글자별 색인 (1회 구축 후 O(1) 검색)
+// 단어 사전 + 시작 글자별 색인
 let WORD_SET = null;
 let START_CHAR_MAP = null;
 
@@ -384,7 +340,7 @@ function getTabId() {
     return tabId;
 }
 
-// 한국어 두음법칙 적용
+// 한국어 두음법칙 적용 (원래 글자 + 변환 가능 글자 배열 반환)
 function getAllowedStartChars(ch) {
     if (!ch) return [];
     const results = [ch];
@@ -410,6 +366,18 @@ function getAllowedStartChars(ch) {
     return results;
 }
 
+// 한 글자로 시작(두음법칙 포함)할 수 있는 전체 단어 개수 반환
+function countFollowUpWords(ch) {
+    ensureDictionaryBuilt();
+    const starts = getAllowedStartChars(ch);
+    let count = 0;
+    for (let i = 0; i < starts.length; i++) {
+        const bucket = START_CHAR_MAP.get(starts[i]);
+        if (bucket) count += bucket.length;
+    }
+    return count;
+}
+
 // 한방단어 판별 엔진
 function isHanbangWord(word, usedWordsObj) {
     ensureDictionaryBuilt();
@@ -432,7 +400,7 @@ function isHanbangWord(word, usedWordsObj) {
     return true;
 }
 
-// 시작 제시어: 100개 이상 시작 단어가 있는 한글 한 글자
+// 시작 제시어: 두음법칙 포함 이을 수 있는 단어가 최소 300개 이상인 한글 한 글자
 function pickStarterChar() {
     ensureDictionaryBuilt();
     const candidates = [];
@@ -440,7 +408,10 @@ function pickStarterChar() {
     for (const [ch, list] of START_CHAR_MAP.entries()) {
         const code = ch.charCodeAt(0);
         if (code < 0xAC00 || code > 0xD7A3) continue;
-        if (list.length >= MIN_STARTER_CHAR_WORDS) {
+
+        const totalFollowUps = countFollowUpWords(ch);
+        if (totalFollowUps >= MIN_STARTER_CHAR_WORDS) {
+            // 초기 10단어 한방단어 금지 기간 동안 이어갈 수 있는 일반 단어가 존재하는지 확인
             if (list.some(w => !isHanbangWord(w, {}))) {
                 candidates.push(ch);
             }
@@ -451,11 +422,15 @@ function pickStarterChar() {
         return candidates[Math.floor(Math.random() * candidates.length)];
     }
 
+    // 사전 용량이 작아 300개 넘는 글자가 없을 때 가장 많이 이을 수 있는 글자로 폴백
     let bestChar = '';
     let bestCount = 0;
-    for (const [ch, list] of START_CHAR_MAP.entries()) {
-        if (list.length > bestCount) {
-            bestCount = list.length;
+    for (const [ch] of START_CHAR_MAP.entries()) {
+        const code = ch.charCodeAt(0);
+        if (code < 0xAC00 || code > 0xD7A3) continue;
+        const total = countFollowUpWords(ch);
+        if (total > bestCount) {
+            bestCount = total;
             bestChar = ch;
         }
     }
@@ -519,7 +494,6 @@ function loadLocalWordChain() {
     challengesCache = JSON.parse(localStorage.getItem('gameSiteWordChainChallenges')) || {};
 }
 
-// 게임 상태 변화 감지 -> BGM 모드 전환 및 효과음 재생
 function processGameAudioTransitions() {
     const currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
     const game = activeGameCache;
@@ -743,8 +717,6 @@ const errorMessage = document.getElementById('errorMessage');
 const userDisplay = document.getElementById('userDisplay');
 const adminPanel = document.getElementById('adminPanel');
 const logoutBtn = document.getElementById('logoutBtn');
-const bgmToggleBtn = document.getElementById('bgmToggleBtn');
-const bgmToggleLogin = document.getElementById('bgmToggleLogin');
 const createAccountForm = document.getElementById('createAccountForm');
 const newRoleSelect = document.getElementById('newRole');
 const newDisplayNameInput = document.getElementById('newDisplayName');
@@ -754,10 +726,6 @@ const userListEl = document.getElementById('userList');
 
 const gameBoardEl = document.getElementById('gameBoard');
 const gameStatusTagEl = document.getElementById('gameStatusTag');
-
-if (bgmToggleBtn) bgmToggleBtn.addEventListener('click', toggleSound);
-if (bgmToggleLogin) bgmToggleLogin.addEventListener('click', toggleSound);
-updateSoundButtonsUI();
 
 // =========================================================
 // 끝말잇기 게임 액션
@@ -900,7 +868,7 @@ async function submitWord(rawWord) {
         errorReason = '이미 사용한 단어입니다.';
     }
 
-    // 처음 10단어 동안은 한방단어 금지 + 명확한 안내 문구
+    // 처음 10단어 동안은 한방단어 금지
     if (!errorReason && playedCount < HANBANG_PROTECT_WORDS && isHanbangWord(word, game.usedWords)) {
         errorReason = `한방단어 금지 기간(10단어 미만)입니다! 이어지는 단어를 입력하세요.`;
     }
