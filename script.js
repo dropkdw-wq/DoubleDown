@@ -1,4 +1,3 @@
-javascript
 const firebaseConfig = {
     apiKey: "AIzaSyBCqgbwZIlafQwGbyCtbHfg62T8A4AZJKI",
     authDomain: "doubledown-kdw.firebaseapp.com",
