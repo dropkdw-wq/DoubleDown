@@ -1,3 +1,4 @@
+// script.js
 const firebaseConfig = {
     apiKey: "AIzaSyBCqgbwZIlafQwGbyCtbHfg62T8A4AZJKI",
     authDomain: "doubledown-kdw.firebaseapp.com",
@@ -8,26 +9,29 @@ const firebaseConfig = {
     appId: "1:497898837345:web:ed1f38ca92b2b5dd71a120"
 };
 
+const PASSWORD_SALT_PREFIX = 'ddkdw';
+
+// SHA-256 해시 및 오너 전용 열람 데이터
 const DEFAULT_USERS = [
-    { name: '김단우', username: 'KIMDANWOO24', password: 'kdw2448!', role: 'owner' },
-    { name: '이서윤', username: '냥냥이', password: '141202', role: 'admin' },
-    { name: '황지훈', username: 'Jihoon0530', password: '12341234', role: 'admin' },
-    { name: '이서연', username: '소브', password: 'camelcamel', role: 'admin' },
-    { name: '기연서', username: '기연서', password: 'ld1234', role: 'user', mustChangePassword: true },
-    { name: '김가현', username: '김가현', password: 'ld1234', role: 'user', mustChangePassword: true },
-    { name: '김민서', username: '김민서', password: 'ld1234', role: 'user', mustChangePassword: true },
-    { name: '김정후', username: '김정후', password: 'ld1234', role: 'user', mustChangePassword: true },
-    { name: '김지유', username: '김지유', password: 'ld1234', role: 'user', mustChangePassword: true },
-    { name: '박세연', username: '박세연', password: 'ld1234', role: 'user', mustChangePassword: true },
-    { name: '박정우', username: '박정우', password: 'ld1234', role: 'user', mustChangePassword: true },
-    { name: '박준우', username: '박준우', password: 'ld1234', role: 'user', mustChangePassword: true },
-    { name: '박혜민', username: '박혜민', password: 'ld1234', role: 'user', mustChangePassword: true },
-    { name: '변주원', username: '변주원', password: 'ld1234', role: 'user', mustChangePassword: true },
-    { name: '시카츠미아', username: '시카츠미아', password: 'ld1234', role: 'user', mustChangePassword: true },
-    { name: '신연재', username: '신연재', password: 'ld1234', role: 'user', mustChangePassword: true },
-    { name: '이준명', username: '이준명', password: 'ld1234', role: 'user', mustChangePassword: true },
-    { name: '황선하', username: '황선하', password: 'ld1234', role: 'user', mustChangePassword: true },
-    { name: '황지성', username: '황지성', password: 'ld1234', role: 'user', mustChangePassword: true }
+    { name: '김단우', username: 'KIMDANWOO24', password: '4aad2d89bae4b81a3aae373f4e742b51c91fec105d18cff5c81be93b8363c552', ownerView: 'DwAcVkNQXEo=', role: 'owner' },
+    { name: '이서윤', username: '냥냥이', password: '8c99d4348de0d4d493137ba52c5b354f318fc585222ee3619d2cf7daa8361f83', ownerView: 'VVBaVkdW', role: 'admin' },
+    { name: '황지훈', username: 'Jihoon0530', password: 'd30fa04c62b5672776c8093aaca7d702b28b9ae81381e16c061ba06b3c0bdb74', ownerView: 'VVZYUEZWV18=', role: 'admin' },
+    { name: '이서연', username: '소브', password: '41bb6e3989ddf4da133395eb63806b45fb85e160e67e264e16b69c8082ae94ec', ownerView: 'BwUGARsHBQYBGw==', role: 'admin' },
+    { name: '기연서', username: '기연서', password: '6fefe264ad05c339a7136bdd1035602a6b97ef5e5ab1a883989f062b8f0b060f', ownerView: 'CABaVkRQ', role: 'user', mustChangePassword: true },
+    { name: '김가현', username: '김가현', password: '3a3307bf6752e14ad67c4330e1566c786a08028d6012d90776ee3adb8faf9539', ownerView: 'CABaVkRQ', role: 'user', mustChangePassword: true },
+    { name: '김민서', username: '김민서', password: '611ed1036ebbb709f70b50b2f3e986133d6326f2eee16c91fcd9b4f8c97d8d6c', ownerView: 'CABaVkRQ', role: 'user', mustChangePassword: true },
+    { name: '김정후', username: '김정후', password: '5b0687632e11b3a6ce1c94cdbe89eb44af1b60256dd6a2f286565f595a67dcd4', ownerView: 'CABaVkRQ', role: 'user', mustChangePassword: true },
+    { name: '김지유', username: '김지유', password: '31bc018739cef4aa24b35a3e5952a5ab4786e076d23a21d164928736e40b5575', ownerView: 'CABaVkRQ', role: 'user', mustChangePassword: true },
+    { name: '박세연', username: '박세연', password: '167b28e172f53eb96337683d454425b627543d2fc943e4b8aa8b1ac4ecdabaa6', ownerView: 'CABaVkRQ', role: 'user', mustChangePassword: true },
+    { name: '박정우', username: '박정우', password: 'af46e467f6769fefe5180318a73758e5968f368be973a7579aae3e0bb4512aa8', ownerView: 'CABaVkRQ', role: 'user', mustChangePassword: true },
+    { name: '박준우', username: '박준우', password: 'a2b1bc7d39f8ab3258b740334bcdbdb6d91ca170cc8aab2fcee52463ce62882f', ownerView: 'CABaVkRQ', role: 'user', mustChangePassword: true },
+    { name: '박혜민', username: '박혜민', password: '148227c2cbd598ced98577123bc130a0f7cc2c9229b6fe8c3231fc706bb16db9', ownerView: 'CABaVkRQ', role: 'user', mustChangePassword: true },
+    { name: '변주원', username: '변주원', password: '121507e3914621800e5aa3296918fcc74b59ade0ed25c7eee5f646fc4c6c2c62', ownerView: 'CABaVkRQ', role: 'user', mustChangePassword: true },
+    { name: '시카츠미아', username: '시카츠미아', password: '5dd57721d9a61edf2b27a9b996687d2133c241daa56fc7c5428b9efacddda029', ownerView: 'CABaVkRQ', role: 'user', mustChangePassword: true },
+    { name: '신연재', username: '신연재', password: '777b827eb66adb907d1598725cc1039ef54d089909071bb72ba22a51f46d7649', ownerView: 'CABaVkRQ', role: 'user', mustChangePassword: true },
+    { name: '이준명', username: '이준명', password: 'd46bf2794f896b493afcf8e8b3fdbca781521c3ded7585eb503b75795cfe09d0', ownerView: 'CABaVkRQ', role: 'user', mustChangePassword: true },
+    { name: '황선하', username: '황선하', password: 'a8b8e20eb482e7f17ec9f95b4eb3967d15a37f64d74107d5ce67e780958fdbf3', ownerView: 'CABaVkRQ', role: 'user', mustChangePassword: true },
+    { name: '황지성', username: '황지성', password: 'd1c31688b9d8cd075d5185c9e9efb0b760ecafc4f221a91bd1b8c6dba0713455', ownerView: 'CABaVkRQ', role: 'user', mustChangePassword: true }
 ];
 
 const isFirebaseEnabled =
@@ -43,6 +47,7 @@ const MIN_STARTER_CHAR_WORDS = 300;
 const SAME_END_FORFEIT_STREAK = 5;
 const DOUBLED_WORD_FORFEIT_COUNT = 3;
 const AUTO_CLOSE_DELAY_MS = 3500;
+const CRED_REVEAL_MS = 5000;
 
 let db = null;
 let usersCache = [];
@@ -50,6 +55,7 @@ let onlineCache = {};
 let ownerPresenceCache = {};
 let userStatsCache = {};
 let activityLogsCache = [];
+let diceStatsCache = {};
 let siteClosed = false;
 let clientIpCache = sessionStorage.getItem('gameSiteClientIp') || '';
 
@@ -58,7 +64,7 @@ let isConnected = false;
 let staffListenersAttached = false;
 let serverTimeOffset = 0;
 
-let currentGameView = 'lobby'; // 'lobby' | 'wordchain'
+let currentGameView = 'lobby';
 let activeAdminTab = 'users';
 
 let activeGameCache = null;
@@ -78,8 +84,155 @@ let lastTickSecond = -1;
 
 let pwModalMode = 'voluntary';
 
+const revealedCredUntil = new Map();
+const revealedCredTimers = new Map();
+
+function encodeOwnerView(plain) {
+    try {
+        const bytes = new TextEncoder().encode(String(plain));
+        const key = 'ddkdw';
+        const xored = Array.from(bytes, (b, i) => b ^ key.charCodeAt(i % key.length));
+        return btoa(String.fromCharCode(...xored));
+    } catch (e) {
+        return '';
+    }
+}
+
+function decodeOwnerView(encoded) {
+    if (!encoded) return '';
+    try {
+        const bin = atob(encoded);
+        const key = 'ddkdw';
+        const bytes = Uint8Array.from(bin, (ch, i) => ch.charCodeAt(0) ^ key.charCodeAt(i % key.length));
+        return new TextDecoder().decode(bytes);
+    } catch (e) {
+        return '';
+    }
+}
+
+function clearAllRevealedCreds() {
+    revealedCredTimers.forEach(timerId => clearTimeout(timerId));
+    revealedCredTimers.clear();
+    revealedCredUntil.clear();
+}
+
+function toggleRevealUserCred(username) {
+    const now = Date.now();
+    const currentUntil = revealedCredUntil.get(username) || 0;
+
+    if (revealedCredTimers.has(username)) {
+        clearTimeout(revealedCredTimers.get(username));
+        revealedCredTimers.delete(username);
+    }
+
+    if (currentUntil > now) {
+        revealedCredUntil.delete(username);
+        renderUserList();
+        return;
+    }
+
+    revealedCredUntil.set(username, now + CRED_REVEAL_MS);
+    const timerId = setTimeout(function() {
+        revealedCredUntil.delete(username);
+        revealedCredTimers.delete(username);
+        renderUserList();
+    }, CRED_REVEAL_MS);
+
+    revealedCredTimers.set(username, timerId);
+    renderUserList();
+}
+
 // =========================================================
-// 공인 IP 조회 (트래킹용)
+// SHA-256 해싱 유틸
+// =========================================================
+function isSha256Hex(str) {
+    return typeof str === 'string' && /^[a-f0-9]{64}$/.test(str);
+}
+
+function sha256Fallback(ascii) {
+    const rightRotate = (value, amount) => (value >>> amount) | (value << (32 - amount));
+    const mathPow = Math.pow;
+    const maxWord = mathPow(2, 32);
+    let result = '';
+    const words = [];
+    const asciiBitLength = ascii.length * 8;
+    let hash = sha256Fallback.h = sha256Fallback.h || [];
+    const k = sha256Fallback.k = sha256Fallback.k || [];
+    let primeCounter = k.length;
+    const isComposite = {};
+
+    for (let candidate = 2; primeCounter < 64; candidate++) {
+        if (!isComposite[candidate]) {
+            for (let i = 0; i < 313; i += candidate) {
+                isComposite[i] = candidate;
+            }
+            hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+            k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+        }
+    }
+
+    ascii += '\x80';
+    while (ascii.length % 64 - 56) ascii += '\x00';
+    for (let i = 0; i < ascii.length; i++) {
+        const j = ascii.charCodeAt(i);
+        words[i >> 2] |= j << ((3 - i) % 4) * 8;
+    }
+    words[words.length] = (asciiBitLength / maxWord) | 0;
+    words[words.length] = asciiBitLength;
+
+    for (let j = 0; j < words.length;) {
+        const w = words.slice(j, j += 16);
+        const oldHash = hash;
+        hash = hash.slice(0, 8);
+        for (let i = 0; i < 64; i++) {
+            const w15 = w[i - 15];
+            const w2 = w[i - 2];
+            const a = hash[0];
+            const e = hash[4];
+            const temp1 = hash[7]
+                + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+                + ((e & hash[5]) ^ ((~e) & hash[6]))
+                + k[i]
+                + (w[i] = (i < 16) ? w[i] : (
+                    w[i - 16]
+                    + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
+                    + w[i - 7]
+                    + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+                ) | 0);
+            const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
+                + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+            hash = [(temp1 + temp2) | 0].concat(hash);
+            hash[4] = (hash[4] + temp1) | 0;
+        }
+        for (let i = 0; i < 8; i++) {
+            hash[i] = (hash[i] + oldHash[i]) | 0;
+        }
+    }
+
+    for (let i = 0; i < 8; i++) {
+        for (let j = 3; j + 1; j--) {
+            const b = (hash[i] >> (j * 8)) & 255;
+            result += ((b < 16) ? 0 : '') + b.toString(16);
+        }
+    }
+    return result;
+}
+
+async function hashPassword(username, plainPassword) {
+    const raw = `${PASSWORD_SALT_PREFIX}:${username}:${plainPassword}`;
+    if (window.crypto && window.crypto.subtle) {
+        const bytes = new TextEncoder().encode(raw);
+        const buf = await window.crypto.subtle.digest('SHA-256', bytes);
+        return Array.from(new Uint8Array(buf))
+            .map(b => b.toString(16).padStart(2, '0'))
+            .join('');
+    }
+    const utf8Bytes = unescape(encodeURIComponent(raw));
+    return sha256Fallback(utf8Bytes);
+}
+
+// =========================================================
+// 공인 IP 조회
 // =========================================================
 async function fetchClientIp() {
     if (clientIpCache) return clientIpCache;
@@ -103,7 +256,7 @@ async function fetchClientIp() {
             }
         } catch (e) {}
     }
-    return '확인 불가';
+    return '-';
 }
 
 fetchClientIp();
@@ -119,9 +272,6 @@ function formatTime(ts) {
     return `${mm}/${dd} ${hh}:${mi}:${ss}`;
 }
 
-// =========================================================
-// 활동 로그 & 사용자별 상태 상시 기록
-// =========================================================
 async function recordActivity(actionText, userOverride = null) {
     const user = userOverride || JSON.parse(sessionStorage.getItem('currentUser'));
     if (!user) return;
@@ -168,7 +318,7 @@ async function recordActivity(actionText, userOverride = null) {
             }
         }
     } catch (err) {
-        console.error('활동 로그 기록 실패:', err);
+        console.error('로그 기록 실패:', err);
     }
 }
 
@@ -252,6 +402,15 @@ function playWordSuccessSound() {
 
 function playTickSound() {
     playTone(920, 0.035, 'triangle', 0.045, 0, 700);
+}
+
+function playDiceThrowSound() {
+    playTone(280, 0.14, 'triangle', 0.1, 0, 520);
+}
+
+function playDiceBounceSound(strength = 1) {
+    const vol = Math.min(0.11, Math.max(0.02, strength * 0.08));
+    playTone(220 + strength * 90, 0.045, 'triangle', vol, 0, 120);
 }
 
 function playWrongSound() {
@@ -382,10 +541,10 @@ document.addEventListener('keydown', unlockAudioOnFirstGesture, { passive: true 
 document.addEventListener('click', function(e) {
     const btn = e.target.closest('button');
     if (!btn) return;
+    if (btn.classList.contains('btn-dice-throw')) return;
     playClickSound();
 });
 
-// 비밀번호 보기/숨김 토글
 document.addEventListener('click', function(e) {
     const toggleBtn = e.target.closest('.btn-pw-toggle');
     if (!toggleBtn) return;
@@ -435,7 +594,7 @@ function spawnVictoryConfetti(containerEl) {
     const layer = document.createElement('div');
     layer.className = 'confetti-layer';
 
-    const colors = ['#F37570', '#EA605A', '#FAD5D3', '#1A1A1A', '#EFECE6'];
+    const colors = ['#2563EB', '#60A5FA', '#BFDBFE', '#F5C242', '#1A1A1A'];
     const count = 38;
 
     for (let i = 0; i < count; i++) {
@@ -458,7 +617,9 @@ function spawnVictoryConfetti(containerEl) {
     }, 2800);
 }
 
-// 단어 사전 + 시작 글자별 색인
+// =========================================================
+// 단어 사전 + 끝말잇기 유틸
+// =========================================================
 let WORD_SET = null;
 let START_CHAR_MAP = null;
 
@@ -509,7 +670,6 @@ function getTabId() {
     return tabId;
 }
 
-// 한국어 두음법칙 적용
 function getAllowedStartChars(ch) {
     if (!ch) return [];
     const results = [ch];
@@ -546,7 +706,6 @@ function countFollowUpWords(ch) {
     return count;
 }
 
-// 해당 단어로 이을 수 있는 미사용 후속 단어 개수 (두음법칙 포함)
 function countAvailableFollowUpWords(word, usedWordsObj) {
     ensureDictionaryBuilt();
     const lastChar = word[word.length - 1];
@@ -569,19 +728,12 @@ function countAvailableFollowUpWords(word, usedWordsObj) {
     return count;
 }
 
-// 한방단어 여부 (후속 단어 0개)
-function isHanbangWord(word, usedWordsObj) {
-    return countAvailableFollowUpWords(word, usedWordsObj) === 0;
-}
-
-// 같은 단어 2개를 붙인 형태인지 판별 (장장, 의의, 이이, 두근두근 등)
 function isDoubledWord(word) {
     if (!word || word.length < 2 || word.length % 2 !== 0) return false;
     const half = word.length / 2;
     return word.slice(0, half) === word.slice(half);
 }
 
-// 시작 제시어: 두음법칙 포함 이을 수 있는 단어가 최소 300개 이상인 한글 한 글자
 function pickStarterChar() {
     ensureDictionaryBuilt();
     const minProtect = WORD_SET.size >= 30 ? MIN_PROTECT_FOLLOWUP_WORDS : 1;
@@ -620,43 +772,61 @@ function pickStarterChar() {
 function handleFirebaseError(err) {
     console.error('Firebase 오류:', err);
     if (err && (err.code === 'PERMISSION_DENIED' || String(err.message).includes('permission_denied'))) {
-        alert('Firebase 권한 오류입니다. Realtime Database 규칙(.read / .write)을 확인해 주세요.');
+        alert('권한 오류입니다. Firebase 규칙을 확인하세요.');
     } else {
-        alert('서버 통신 중 오류가 발생했습니다.');
+        alert('서버 연결에 문제가 생겼습니다.');
     }
 }
 
 // =========================================================
-// 로컬 저장소 및 계정 세팅
+// 로컬 저장소 및 마이그레이션
 // =========================================================
-function initLocalUsers() {
+async function initLocalUsers() {
     let users = JSON.parse(localStorage.getItem('gameSiteUsers')) || [];
-    const isInitialized = localStorage.getItem('gameSiteUsers_v5');
+    const isV7 = localStorage.getItem('gameSiteUsers_v7');
 
-    if (!isInitialized) {
-        const merged = DEFAULT_USERS.map(def => {
+    if (!isV7) {
+        const migrated = [];
+        for (const def of DEFAULT_USERS) {
             const existing = users.find(u => u.username === def.username);
             if (existing) {
-                return {
+                const pw = existing.password && isSha256Hex(existing.password)
+                    ? existing.password
+                    : await hashPassword(existing.username, existing.password || 'ld1234');
+                const ov = existing.ownerView || (!isSha256Hex(existing.password) && existing.password
+                    ? encodeOwnerView(existing.password)
+                    : def.ownerView);
+                migrated.push({
                     name: existing.name || def.name,
                     username: existing.username,
-                    password: existing.password || def.password,
+                    password: pw,
+                    ownerView: ov,
                     role: existing.role || def.role,
                     mustChangePassword: existing.mustChangePassword ?? def.mustChangePassword ?? false
-                };
+                });
+            } else {
+                migrated.push({ ...def });
             }
-            return { ...def };
-        });
-
-        users = merged;
+        }
+        for (const extra of users) {
+            if (!migrated.some(m => m.username === extra.username)) {
+                const pw = isSha256Hex(extra.password)
+                    ? extra.password
+                    : await hashPassword(extra.username, extra.password || 'ld1234');
+                const ov = extra.ownerView || (!isSha256Hex(extra.password) && extra.password
+                    ? encodeOwnerView(extra.password)
+                    : '');
+                migrated.push({ ...extra, password: pw, ownerView: ov });
+            }
+        }
+        users = migrated;
         localStorage.setItem('gameSiteUsers', JSON.stringify(users));
-        localStorage.setItem('gameSiteUsers_v5', 'true');
-    } else if (!users.some(u => u.role === 'owner')) {
-        users.unshift(DEFAULT_USERS[0]);
-        localStorage.setItem('gameSiteUsers', JSON.stringify(users));
+        localStorage.setItem('gameSiteUsers_v7', 'true');
     }
+
     usersCache = users;
     isUsersLoaded = true;
+    updateScreen();
 }
 
 const ONLINE_TIMEOUT_MS = 10000;
@@ -679,6 +849,7 @@ function loadLocalData() {
     ownerPresenceCache = getLocalOnlineMap('gameSiteOwnerPresence');
     userStatsCache = JSON.parse(localStorage.getItem('gameSiteUserStats')) || {};
     activityLogsCache = JSON.parse(localStorage.getItem('gameSiteActivityLogs')) || [];
+    diceStatsCache = JSON.parse(localStorage.getItem('gameSiteDiceStats')) || {};
     siteClosed = localStorage.getItem('gameSiteClosed') === 'true';
 }
 
@@ -689,7 +860,7 @@ function processGameAudioTransitions() {
     const history = Array.isArray(game?.history) ? game.history : [];
     const playedCount = history.filter(item => item.player !== 'system').length;
 
-    setBgmMode(status === 'playing' ? 'game' : 'lobby');
+    setBgmMode((status === 'playing' || currentGameView === 'dice') ? 'game' : 'lobby');
 
     if (!feedInitialized) {
         feedInitialized = true;
@@ -738,9 +909,6 @@ function processChallengeAudioTransitions() {
     prevChallengeCount = count;
 }
 
-// =========================================================
-// 게임 종료 시 자동 정리 (3.5초 결과 표시 후 대기실 복귀)
-// =========================================================
 function scheduleAutoCloseIfFinished() {
     const game = activeGameCache;
     if (!game || game.status !== 'finished') {
@@ -758,7 +926,6 @@ function scheduleAutoCloseIfFinished() {
     const isChallenger = game.challenger?.username === currentUser?.username;
     if (!isOwner && !isChallenger) return;
 
-    // 오너가 먼저 정리, 오프라인 등 예외 시 도전자가 4.2초 후 보조 정리
     const delay = isOwner ? AUTO_CLOSE_DELAY_MS : AUTO_CLOSE_DELAY_MS + 700;
     autoCloseTimer = setTimeout(async function() {
         autoCloseTimer = null;
@@ -780,12 +947,12 @@ async function performGameReset() {
             renderGameBoard();
         }
     } catch (err) {
-        console.error('게임 자동 종료 오류:', err);
+        console.error('게임 정리 오류:', err);
     }
 }
 
 // =========================================================
-// Firebase 초기화 및 실시간 동기화
+// Firebase 초기화 및 데이터 동기화
 // =========================================================
 async function initFirebase() {
     try {
@@ -802,6 +969,52 @@ async function initFirebase() {
                 syncPresence();
             }
         });
+
+        const v7Snap = await db.ref('meta/v7OwnerView').once('value');
+        if (!v7Snap.val()) {
+            const existingSnap = await db.ref('users').once('value');
+            const existingUsers = existingSnap.val() || {};
+            const updates = {};
+
+            for (const def of DEFAULT_USERS) {
+                const key = toSafeKey(def.username);
+                const ex = existingUsers[key];
+                if (ex) {
+                    const pw = ex.password && isSha256Hex(ex.password)
+                        ? ex.password
+                        : await hashPassword(ex.username, ex.password || 'ld1234');
+                    const ov = ex.ownerView || (!isSha256Hex(ex.password) && ex.password
+                        ? encodeOwnerView(ex.password)
+                        : (pw === def.password ? def.ownerView : ''));
+                    updates[`users/${key}`] = {
+                        name: ex.name || def.name,
+                        username: ex.username,
+                        password: pw,
+                        ownerView: ov,
+                        role: ex.role || def.role,
+                        mustChangePassword: ex.mustChangePassword ?? def.mustChangePassword ?? false
+                    };
+                } else {
+                    updates[`users/${key}`] = def;
+                }
+            }
+
+            for (const key of Object.keys(existingUsers)) {
+                if (!updates[`users/${key}`]) {
+                    const ex = existingUsers[key];
+                    const pw = isSha256Hex(ex.password)
+                        ? ex.password
+                        : await hashPassword(ex.username, ex.password || 'ld1234');
+                    const ov = ex.ownerView || (!isSha256Hex(ex.password) && ex.password
+                        ? encodeOwnerView(ex.password)
+                        : '');
+                    updates[`users/${key}`] = { ...ex, password: pw, ownerView: ov };
+                }
+            }
+
+            updates['meta/v7OwnerView'] = true;
+            await db.ref().update(updates);
+        }
 
         db.ref('users').on('value', function(snapshot) {
             const data = snapshot.val() || {};
@@ -841,16 +1054,6 @@ async function initFirebase() {
             processChallengeAudioTransitions();
             renderGameBoard();
         }, handleFirebaseError);
-
-        const initSnap = await db.ref('meta/v5Initialized').once('value');
-        if (!initSnap.val()) {
-            const updates = {};
-            DEFAULT_USERS.forEach(user => {
-                updates['users/' + toSafeKey(user.username)] = user;
-            });
-            updates['meta/v5Initialized'] = true;
-            await db.ref().update(updates);
-        }
     } catch (err) {
         handleFirebaseError(err);
     }
@@ -864,11 +1067,17 @@ function attachStaffMonitoringListeners() {
         onlineCache = snapshot.val() || {};
         renderUserList();
         renderActivityLogs();
+        if (currentGameView === 'monitor') renderGameBoard();
     });
 
     db.ref('userStats').on('value', function(snapshot) {
         userStatsCache = snapshot.val() || {};
         renderActivityLogs();
+    });
+
+    db.ref('diceStats').on('value', function(snapshot) {
+        diceStatsCache = snapshot.val() || {};
+        if (currentGameView === 'monitor') renderGameBoard();
     });
 
     db.ref('activityLogs').limitToLast(200).on('value', function(snapshot) {
@@ -885,10 +1094,12 @@ function detachStaffMonitoringListeners() {
     if (!db || !staffListenersAttached) return;
     db.ref('online').off('value');
     db.ref('userStats').off('value');
+    db.ref('diceStats').off('value');
     db.ref('activityLogs').off('value');
     staffListenersAttached = false;
     onlineCache = {};
     userStatsCache = {};
+    diceStatsCache = {};
     activityLogsCache = [];
 }
 
@@ -906,7 +1117,7 @@ function syncPresence() {
                 name: currentUser.name || currentUser.username,
                 username: currentUser.username,
                 role: currentUser.role,
-                ip: clientIpCache || '확인 중',
+                ip: clientIpCache || '-',
                 connectedAt: firebase.database.ServerValue.TIMESTAMP
             };
 
@@ -1073,7 +1284,6 @@ const currentPasswordInput = document.getElementById('currentPasswordInput');
 const newPasswordInputModal = document.getElementById('newPasswordInput');
 const confirmPasswordInput = document.getElementById('confirmPasswordInput');
 
-// 오너 온·오프라인 배지는 끝말잇기 탭 안에서만 표시
 function updateOwnerStatusBadge() {
     if (!ownerStatusBadgeEl) return;
     if (currentGameView !== 'wordchain') {
@@ -1104,7 +1314,7 @@ function applySiteClosedState() {
         sessionStorage.removeItem('currentUser');
         removeOwnPresence();
         updateScreen();
-        userErrorMessage.textContent = '사이트가 닫혀 로그아웃되었습니다.';
+        userErrorMessage.textContent = '사이트가 닫혀 나갔습니다.';
     }
 }
 
@@ -1115,8 +1325,8 @@ if (siteLockBtn) {
 
         const nextState = !siteClosed;
         const confirmMsg = nextState
-            ? '일반 사용자의 접속을 막고 사이트를 닫을까요?'
-            : '일반 사용자가 다시 들어올 수 있도록 사이트를 열까요?';
+            ? '일반 접속을 막고 사이트를 닫을까요?'
+            : '사이트를 다시 열까요?';
 
         if (!confirm(confirmMsg)) return;
 
@@ -1143,6 +1353,8 @@ function switchAdminTab(tabName) {
         usersTabContent.classList.add('is-active');
         logsTabContent.classList.remove('is-active');
     } else {
+        clearAllRevealedCreds();
+        renderUserList();
         tabLogsBtn.classList.add('is-active');
         tabUsersBtn.classList.remove('is-active');
         logsTabContent.classList.add('is-active');
@@ -1156,13 +1368,15 @@ tabLogsBtn.addEventListener('click', () => switchAdminTab('logs'));
 logUserFilter.addEventListener('change', renderActivityLogs);
 
 backToGamesBtn.addEventListener('click', function() {
+    cleanupDiceEngine();
     currentGameView = 'lobby';
     lastBoardSignature = '';
+    setBgmMode(activeGameCache?.status === 'playing' ? 'game' : 'lobby');
     renderGameBoard();
 });
 
 // =========================================================
-// 비밀번호 변경 모달 제어
+// 비밀번호 변경 모달
 // =========================================================
 function showPasswordModal(mode = 'voluntary') {
     pwModalMode = mode;
@@ -1171,8 +1385,8 @@ function showPasswordModal(mode = 'voluntary') {
     pwModalError.textContent = '';
 
     if (mode === 'forced') {
-        pwModalTitle.textContent = '비밀번호 변경 (필수)';
-        pwModalNotice.textContent = '첫 접속 계정입니다. 안전한 사용을 위해 비밀번호를 반드시 변경해 주세요.';
+        pwModalTitle.textContent = '비밀번호 변경';
+        pwModalNotice.textContent = '첫 접속입니다. 새 비밀번호를 설정해야 이용할 수 있습니다.';
         currentPwFieldGroup.style.display = 'none';
         currentPasswordInput.required = false;
         closePwModalBtn.style.display = 'none';
@@ -1204,7 +1418,7 @@ changePasswordForm.addEventListener('submit', async function(e) {
     const users = getUsers();
     const targetUser = users.find(u => u.username === currentUser.username);
     if (!targetUser) {
-        pwModalError.textContent = '계정 정보를 찾을 수 없습니다.';
+        pwModalError.textContent = '계정을 찾을 수 없습니다.';
         return;
     }
 
@@ -1213,39 +1427,45 @@ changePasswordForm.addEventListener('submit', async function(e) {
     const confirmPwVal = confirmPasswordInput.value;
 
     if (pwModalMode !== 'forced') {
-        if (targetUser.password !== currentPwVal) {
+        const currentHash = await hashPassword(targetUser.username, currentPwVal);
+        if (targetUser.password !== currentHash) {
             playWrongSound();
-            pwModalError.textContent = '현재 비밀번호가 일치하지 않습니다.';
+            pwModalError.textContent = '현재 비밀번호가 맞지 않습니다.';
             return;
         }
     }
 
     if (newPwVal === 'ld1234') {
         playWrongSound();
-        pwModalError.textContent = '기본 비밀번호(ld1234)와 다른 비밀번호를 설정해 주세요.';
+        pwModalError.textContent = '기본 비밀번호(ld1234)는 사용할 수 없습니다.';
         return;
     }
 
     if (newPwVal.length < 4) {
         playWrongSound();
-        pwModalError.textContent = '비밀번호는 최소 4자 이상 입력해 주세요.';
+        pwModalError.textContent = '4자 이상 입력해 주세요.';
         return;
     }
 
     if (newPwVal !== confirmPwVal) {
         playWrongSound();
-        pwModalError.textContent = '새 비밀번호가 일치하지 않습니다.';
+        pwModalError.textContent = '새 비밀번호가 서로 다릅니다.';
         return;
     }
 
     try {
+        const newHash = await hashPassword(targetUser.username, newPwVal);
+        const newOwnerView = encodeOwnerView(newPwVal);
+
         if (isFirebaseEnabled && db) {
             await db.ref('users/' + toSafeKey(targetUser.username)).update({
-                password: newPwVal,
+                password: newHash,
+                ownerView: newOwnerView,
                 mustChangePassword: false
             });
         } else {
-            targetUser.password = newPwVal;
+            targetUser.password = newHash;
+            targetUser.ownerView = newOwnerView;
             targetUser.mustChangePassword = false;
             localStorage.setItem('gameSiteUsers', JSON.stringify(users));
         }
@@ -1257,7 +1477,7 @@ changePasswordForm.addEventListener('submit', async function(e) {
 
         await recordActivity('비밀번호 변경');
         playLoginSound();
-        alert('비밀번호가 변경되었습니다.');
+        alert('비밀번호를 바꿨습니다.');
         pwModalMode = 'voluntary';
         passwordModal.style.display = 'none';
         renderUserList();
@@ -1267,17 +1487,805 @@ changePasswordForm.addEventListener('submit', async function(e) {
 });
 
 // =========================================================
+// Three.js 둥근 금 재질 3D 팔면체 주사위 (물리 공식 + 힘 조절)
+// =========================================================
+let diceEngine = null;
+let selectedDiceTarget = 1;
+let dicePowerValue = 50;
+let isChargingPower = false;
+let powerChargeDir = 1;
+let powerChargeRaf = null;
+let diceLastResult = null;
+
+const DICE_RADIUS = 1.25;
+const DICE_LP_POWER = 1.24;
+const DICE_REST_Y = DICE_RADIUS * Math.pow(3, 0.5 - 1 / DICE_LP_POWER);
+const DICE_ARENA_X = 4.1;
+const DICE_ARENA_Z = 2.6;
+const DICE_MASS = 1.0;
+const DICE_INERTIA = (1 / 5) * DICE_MASS * DICE_RADIUS * DICE_RADIUS;
+
+const OCT_VERTS_LOCAL = [
+    [0, DICE_RADIUS, 0],
+    [0, -DICE_RADIUS, 0],
+    [0, 0, DICE_RADIUS],
+    [0, 0, -DICE_RADIUS],
+    [DICE_RADIUS, 0, 0],
+    [-DICE_RADIUS, 0, 0]
+];
+
+const OCT_FACES_DEF = [
+    { indices: [0, 2, 4], num: 1 },
+    { indices: [0, 4, 3], num: 2 },
+    { indices: [0, 5, 2], num: 3 },
+    { indices: [0, 3, 5], num: 4 },
+    { indices: [1, 4, 2], num: 5 },
+    { indices: [1, 3, 4], num: 6 },
+    { indices: [1, 2, 5], num: 7 },
+    { indices: [1, 5, 3], num: 8 }
+];
+
+function createDiceNumberTexture(num) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 256;
+    const ctx = canvas.getContext('2d');
+
+    ctx.clearRect(0, 0, 256, 256);
+
+    ctx.fillStyle = (num === 1 || num === 8) ? '#1D4ED8' : '#1A1A1A';
+    ctx.font = 'bold 138px GMarketSans, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(num), 128, 128);
+
+    if (num === 6) {
+        ctx.fillRect(88, 206, 80, 10);
+    }
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.anisotropy = 4;
+    return tex;
+}
+
+function buildRoundedGoldOctahedron() {
+    const geo = new THREE.OctahedronGeometry(DICE_RADIUS, 4);
+    const posAttr = geo.attributes.position;
+    const normAttr = geo.attributes.normal;
+    const p = DICE_LP_POWER;
+
+    for (let i = 0; i < posAttr.count; i++) {
+        let x = posAttr.getX(i);
+        let y = posAttr.getY(i);
+        let z = posAttr.getZ(i);
+        const ax = Math.abs(x);
+        const ay = Math.abs(y);
+        const az = Math.abs(z);
+        const lp = Math.pow(Math.pow(ax, p) + Math.pow(ay, p) + Math.pow(az, p), 1 / p);
+        if (lp > 0) {
+            const s = DICE_RADIUS / lp;
+            x *= s;
+            y *= s;
+            z *= s;
+            posAttr.setXYZ(i, x, y, z);
+
+            const gx = Math.sign(x) * Math.pow(Math.abs(x), p - 1);
+            const gy = Math.sign(y) * Math.pow(Math.abs(y), p - 1);
+            const gz = Math.sign(z) * Math.pow(Math.abs(z), p - 1);
+            const gLen = Math.hypot(gx, gy, gz) || 1;
+            normAttr.setXYZ(i, gx / gLen, gy / gLen, gz / gLen);
+        }
+    }
+    posAttr.needsUpdate = true;
+    normAttr.needsUpdate = true;
+
+    const goldMat = new THREE.MeshStandardMaterial({
+        color: 0xF5C242,
+        metalness: 0.92,
+        roughness: 0.16,
+        envMapIntensity: 1.35
+    });
+
+    const mesh = new THREE.Mesh(geo, goldMat);
+    mesh.castShadow = true;
+
+    const localNormals = [];
+    const faceDist = DICE_RADIUS / Math.pow(3, 1 / p);
+    const decalGeo = new THREE.CircleGeometry(0.42, 24);
+
+    OCT_FACES_DEF.forEach(face => {
+        const [ia, ib, ic] = face.indices;
+        const va = OCT_VERTS_LOCAL[ia];
+        const vb = OCT_VERTS_LOCAL[ib];
+        const vc = OCT_VERTS_LOCAL[ic];
+
+        const e1 = new THREE.Vector3(vb[0] - va[0], vb[1] - va[1], vb[2] - va[2]);
+        const e2 = new THREE.Vector3(vc[0] - va[0], vc[1] - va[1], vc[2] - va[2]);
+        const n = new THREE.Vector3().crossVectors(e1, e2).normalize();
+        localNormals.push(n);
+
+        // 각 면의 정확히 중앙 표면에 숫자 데칼 부착
+        const sx = Math.sign(n.x) * faceDist;
+        const sy = Math.sign(n.y) * faceDist;
+        const sz = Math.sign(n.z) * faceDist;
+        const center = new THREE.Vector3(sx, sy, sz).addScaledVector(n, 0.012);
+
+        const decalMat = new THREE.MeshBasicMaterial({
+            map: createDiceNumberTexture(face.num),
+            transparent: true,
+            depthWrite: false
+        });
+        const decal = new THREE.Mesh(decalGeo, decalMat);
+        decal.position.copy(center);
+        decal.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n);
+        mesh.add(decal);
+    });
+
+    return { mesh, localNormals };
+}
+
+function cleanupDiceEngine() {
+    if (powerChargeRaf) {
+        cancelAnimationFrame(powerChargeRaf);
+        powerChargeRaf = null;
+    }
+    isChargingPower = false;
+    if (diceEngine) {
+        if (diceEngine.rafId) cancelAnimationFrame(diceEngine.rafId);
+        if (diceEngine.resizeObserver) diceEngine.resizeObserver.disconnect();
+        if (diceEngine.envTarget) diceEngine.envTarget.dispose();
+        if (diceEngine.renderer) diceEngine.renderer.dispose();
+        diceEngine = null;
+    }
+}
+
+function initDiceEngine(containerEl) {
+    cleanupDiceEngine();
+    if (typeof THREE === 'undefined') {
+        containerEl.innerHTML = '<div class="board-idle"><p>3D 엔진을 불러오지 못했습니다.</p></div>';
+        return;
+    }
+
+    const width = containerEl.clientWidth || 600;
+    const height = containerEl.clientHeight || 340;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#F1F5F9');
+
+    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+    camera.position.set(0, 8.2, 6.4);
+    camera.lookAt(0, 0.2, 0);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    containerEl.appendChild(renderer.domElement);
+
+    // 금 재질 반사용 스튜디오 환경맵 (PMREM)
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    const envScene = new THREE.Scene();
+    envScene.background = new THREE.Color('#DCE6F5');
+
+    const topPanel = new THREE.Mesh(
+        new THREE.PlaneGeometry(14, 14),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
+    );
+    topPanel.position.set(0, 8, 0);
+    topPanel.rotation.x = Math.PI / 2;
+    envScene.add(topPanel);
+
+    const warmPanel = new THREE.Mesh(
+        new THREE.PlaneGeometry(10, 8),
+        new THREE.MeshBasicMaterial({ color: 0xfff1cc, side: THREE.DoubleSide })
+    );
+    warmPanel.position.set(7, 4, 5);
+    warmPanel.lookAt(0, 0, 0);
+    envScene.add(warmPanel);
+
+    const coolPanel = new THREE.Mesh(
+        new THREE.PlaneGeometry(10, 8),
+        new THREE.MeshBasicMaterial({ color: 0xc7dfff, side: THREE.DoubleSide })
+    );
+    coolPanel.position.set(-7, 3, -4);
+    coolPanel.lookAt(0, 0, 0);
+    envScene.add(coolPanel);
+
+    const envTarget = pmremGenerator.fromScene(envScene, 0.04);
+    scene.environment = envTarget.texture;
+    pmremGenerator.dispose();
+
+    const ambient = new THREE.AmbientLight(0xffffff, 0.55);
+    scene.add(ambient);
+
+    const dirLight = new THREE.DirectionalLight(0xfff8eb, 0.9);
+    dirLight.position.set(4, 10, 5);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 1024;
+    dirLight.shadow.mapSize.height = 1024;
+    dirLight.shadow.camera.near = 1;
+    dirLight.shadow.camera.far = 25;
+    dirLight.shadow.camera.left = -6;
+    dirLight.shadow.camera.right = 6;
+    dirLight.shadow.camera.top = 6;
+    dirLight.shadow.camera.bottom = -6;
+    scene.add(dirLight);
+
+    // 은은한 반사 바닥판
+    const floorGeo = new THREE.PlaneGeometry(DICE_ARENA_X * 2, DICE_ARENA_Z * 2);
+    const floorMat = new THREE.MeshStandardMaterial({
+        color: '#FFFFFF',
+        roughness: 0.35,
+        metalness: 0.08
+    });
+    const floorMesh = new THREE.Mesh(floorGeo, floorMat);
+    floorMesh.rotation.x = -Math.PI / 2;
+    floorMesh.receiveShadow = true;
+    scene.add(floorMesh);
+
+    const arenaEdgeGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(DICE_ARENA_X * 2, 0.04, DICE_ARENA_Z * 2));
+    const arenaWire = new THREE.LineSegments(arenaEdgeGeo, new THREE.LineBasicMaterial({ color: '#CBD5E1' }));
+    arenaWire.position.y = 0.02;
+    scene.add(arenaWire);
+
+    const { mesh: diceMesh, localNormals } = buildRoundedGoldOctahedron();
+    scene.add(diceMesh);
+
+    const localVertVecs = OCT_VERTS_LOCAL.map(v => new THREE.Vector3(v[0], v[1], v[2]));
+
+    const state = {
+        pos: new THREE.Vector3(0, DICE_REST_Y, 0),
+        vel: new THREE.Vector3(0, 0, 0),
+        quat: new THREE.Quaternion().setFromUnitVectors(localNormals[0].clone(), new THREE.Vector3(0, 1, 0)),
+        angVel: new THREE.Vector3(0, 0, 0),
+        isRolling: false,
+        isSettling: false,
+        rollTime: 0,
+        targetQuat: new THREE.Quaternion(),
+        targetFaceIdx: 0,
+        lastBounceAt: 0
+    };
+    diceMesh.position.copy(state.pos);
+    diceMesh.quaternion.copy(state.quat);
+
+    const resizeObserver = new ResizeObserver(() => {
+        const nw = containerEl.clientWidth;
+        const nh = containerEl.clientHeight;
+        if (!nw || !nh) return;
+        camera.aspect = nw / nh;
+        camera.updateProjectionMatrix();
+        renderer.setSize(nw, nh);
+    });
+    resizeObserver.observe(containerEl);
+
+    diceEngine = {
+        scene,
+        camera,
+        renderer,
+        envTarget,
+        diceMesh,
+        localVertVecs,
+        localNormals,
+        state,
+        resizeObserver,
+        rafId: null,
+        lastTime: performance.now()
+    };
+
+    function stepPhysics(dt) {
+        const s = diceEngine.state;
+        if (!s.isRolling) return;
+
+        // 2단계: 안착 스냅 (진동/무한 회전 원천 차단)
+        if (s.isSettling) {
+            s.quat.slerp(s.targetQuat, 0.24);
+            s.pos.y += (DICE_REST_Y - s.pos.y) * 0.24;
+            s.pos.x += Math.max(-DICE_ARENA_X + DICE_RADIUS, Math.min(DICE_ARENA_X - DICE_RADIUS, s.pos.x)) - s.pos.x;
+            s.pos.z += Math.max(-DICE_ARENA_Z + DICE_RADIUS, Math.min(DICE_ARENA_Z - DICE_RADIUS, s.pos.z)) - s.pos.z;
+
+            if (s.quat.angleTo(s.targetQuat) < 0.015 && Math.abs(s.pos.y - DICE_REST_Y) < 0.015) {
+                s.quat.copy(s.targetQuat);
+                s.pos.y = DICE_REST_Y;
+                s.vel.set(0, 0, 0);
+                s.angVel.set(0, 0, 0);
+                s.isRolling = false;
+                s.isSettling = false;
+                onDiceSettled(OCT_FACES_DEF[s.targetFaceIdx].num);
+            }
+            return;
+        }
+
+        s.rollTime += dt;
+
+        const subSteps = 4;
+        const h = dt / subSteps;
+        const gravity = -24.0;
+        const mu = 0.54;
+
+        for (let step = 0; step < subSteps; step++) {
+            s.vel.y += gravity * h;
+            s.pos.addScaledVector(s.vel, h);
+
+            const wLen = s.angVel.length();
+            if (wLen > 0.0001) {
+                const axis = s.angVel.clone().divideScalar(wLen);
+                const dq = new THREE.Quaternion().setFromAxisAngle(axis, wLen * h);
+                s.quat.premultiply(dq).normalize();
+            }
+
+            // 6개 꼭짓점 충돌 검사
+            for (let i = 0; i < localVertVecs.length; i++) {
+                const pw = localVertVecs[i].clone().applyQuaternion(s.quat).add(s.pos);
+
+                if (pw.y < 0) {
+                    s.pos.y += -pw.y;
+                    pw.y = 0;
+
+                    const r = pw.clone().sub(s.pos);
+                    const vc = s.vel.clone().add(new THREE.Vector3().crossVectors(s.angVel, r));
+                    if (vc.y < 0) {
+                        const n = new THREE.Vector3(0, 1, 0);
+                        const rCrossN = new THREE.Vector3().crossVectors(r, n);
+                        const denom = (1 / DICE_MASS) + rCrossN.lengthSq() / DICE_INERTIA;
+                        // 미세 진동 방지를 위해 약한 충격은 탄성 0 처리
+                        const eFloor = Math.abs(vc.y) < 1.1 ? 0 : 0.42;
+                        const jn = -(1 + eFloor) * vc.y / denom;
+
+                        s.vel.addScaledVector(n, jn / DICE_MASS);
+                        s.angVel.addScaledVector(rCrossN, jn / DICE_INERTIA);
+
+                        const vt = vc.clone().sub(n.clone().multiplyScalar(vc.y));
+                        const vtLen = vt.length();
+                        if (vtLen > 0.001) {
+                            const tDir = vt.divideScalar(vtLen);
+                            const rCrossT = new THREE.Vector3().crossVectors(r, tDir);
+                            const denomT = (1 / DICE_MASS) + rCrossT.lengthSq() / DICE_INERTIA;
+                            const jt = Math.min(vtLen / denomT, mu * jn);
+                            s.vel.addScaledVector(tDir, -jt / DICE_MASS);
+                            s.angVel.addScaledVector(rCrossT, -jt / DICE_INERTIA);
+                        }
+
+                        if (Math.abs(vc.y) > 2.0 && performance.now() - s.lastBounceAt > 80) {
+                            s.lastBounceAt = performance.now();
+                            playDiceBounceSound(Math.min(1, Math.abs(vc.y) / 10));
+                        }
+                    }
+                }
+
+                if (pw.x > DICE_ARENA_X || pw.x < -DICE_ARENA_X) {
+                    const sign = pw.x > DICE_ARENA_X ? 1 : -1;
+                    s.pos.x -= (pw.x - sign * DICE_ARENA_X);
+                    if (s.vel.x * sign > 0) {
+                        s.vel.x *= -0.55;
+                        s.angVel.z += sign * s.vel.y * 0.2;
+                    }
+                }
+
+                if (pw.z > DICE_ARENA_Z || pw.z < -DICE_ARENA_Z) {
+                    const sign = pw.z > DICE_ARENA_Z ? 1 : -1;
+                    s.pos.z -= (pw.z - sign * DICE_ARENA_Z);
+                    if (s.vel.z * sign > 0) {
+                        s.vel.z *= -0.55;
+                        s.angVel.x -= sign * s.vel.y * 0.2;
+                    }
+                }
+            }
+
+            // 바닥에 가까워질수록 강한 감쇠로 깔끔히 정지 유도
+            const linearDamp = s.pos.y < DICE_RADIUS * 1.1 ? 1.6 : 0.35;
+            const angDamp = s.pos.y < DICE_RADIUS * 1.1 ? 2.8 : 0.8;
+            s.vel.multiplyScalar(Math.max(0, 1 - linearDamp * h));
+            s.angVel.multiplyScalar(Math.max(0, 1 - angDamp * h));
+        }
+
+        // 안착 조건 진입 (최소 0.5초 경과 + 속도/각속도 저하 또는 최대 4.2초 경과 시)
+        const speedSq = s.vel.lengthSq();
+        const angSq = s.angVel.lengthSq();
+        if (s.rollTime > 0.5 && ((speedSq < 0.25 && angSq < 0.45 && s.pos.y < DICE_RADIUS * 1.05) || s.rollTime > 4.2)) {
+            let bestIdx = 0;
+            let bestDot = -Infinity;
+            const up = new THREE.Vector3(0, 1, 0);
+            for (let i = 0; i < localNormals.length; i++) {
+                const wn = localNormals[i].clone().applyQuaternion(s.quat);
+                const dot = wn.dot(up);
+                if (dot > bestDot) {
+                    bestDot = dot;
+                    bestIdx = i;
+                }
+            }
+
+            const currentTopNormal = localNormals[bestIdx].clone().applyQuaternion(s.quat);
+            const alignQuat = new THREE.Quaternion().setFromUnitVectors(currentTopNormal, up);
+            s.targetQuat.copy(alignQuat.multiply(s.quat).normalize());
+            s.targetFaceIdx = bestIdx;
+            s.isSettling = true;
+        }
+    }
+
+    function animate(now) {
+        if (!diceEngine) return;
+        const dt = Math.min(0.033, Math.max(0.004, (now - diceEngine.lastTime) / 1000));
+        diceEngine.lastTime = now;
+
+        stepPhysics(dt);
+        diceMesh.position.copy(diceEngine.state.pos);
+        diceMesh.quaternion.copy(diceEngine.state.quat);
+        renderer.render(scene, camera);
+        diceEngine.rafId = requestAnimationFrame(animate);
+    }
+
+    diceEngine.rafId = requestAnimationFrame(animate);
+}
+
+function throwOctahedronDice(powerPct) {
+    if (!diceEngine || diceEngine.state.isRolling) return;
+
+    const s = diceEngine.state;
+    const pNorm = Math.max(0.15, Math.min(1, powerPct / 100));
+
+    // 힘(power) + 적당한 랜덤 값 결합
+    const randVx = (Math.random() - 0.5) * 1.4;
+    const randVz = (Math.random() - 0.5) * 2.2;
+    const randSpin = () => (Math.random() - 0.5) * 5.0;
+
+    s.pos.set(-2.6, 2.2 + pNorm * 1.2, (Math.random() - 0.5) * 0.6);
+    s.vel.set(
+        3.4 + pNorm * 6.4 + randVx,
+        2.6 + pNorm * 4.2,
+        randVz
+    );
+    s.angVel.set(
+        4.5 + pNorm * 6.0 + randSpin(),
+        (Math.random() - 0.5) * 9.0,
+        -(7.0 + pNorm * 10.5) + randSpin()
+    );
+    s.quat.setFromEuler(new THREE.Euler(
+        Math.random() * Math.PI * 2,
+        Math.random() * Math.PI * 2,
+        Math.random() * Math.PI * 2
+    ));
+    s.isRolling = true;
+    s.isSettling = false;
+    s.rollTime = 0;
+    diceLastResult = null;
+
+    playDiceThrowSound();
+    updateDiceControlsUI(true);
+}
+
+async function onDiceSettled(resultNum) {
+    const hit = resultNum === selectedDiceTarget;
+    diceLastResult = {
+        target: selectedDiceTarget,
+        result: resultNum,
+        hit: hit,
+        power: Math.round(dicePowerValue)
+    };
+
+    if (hit) {
+        playWinSound();
+        spawnVictoryConfetti(document.querySelector('.dice-canvas-box'));
+    } else {
+        playLoseSound();
+    }
+
+    updateDiceControlsUI(false);
+
+    const currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
+    if (currentUser) {
+        const summary = `주사위: 예측 ${selectedDiceTarget} → ${resultNum} (${hit ? '적중' : '실패'} · 힘 ${Math.round(dicePowerValue)}%)`;
+        recordActivity(summary);
+
+        try {
+            if (isFirebaseEnabled && db) {
+                const statRef = db.ref('diceStats/' + toSafeKey(currentUser.username));
+                await statRef.transaction(curr => {
+                    const prev = curr || { name: currentUser.name || currentUser.username, username: currentUser.username, total: 0, wins: 0 };
+                    return {
+                        name: currentUser.name || currentUser.username,
+                        username: currentUser.username,
+                        total: (prev.total || 0) + 1,
+                        wins: (prev.wins || 0) + (hit ? 1 : 0),
+                        lastTarget: selectedDiceTarget,
+                        lastResult: resultNum,
+                        lastHit: hit,
+                        lastAt: firebase.database.ServerValue.TIMESTAMP
+                    };
+                });
+            } else {
+                const stats = JSON.parse(localStorage.getItem('gameSiteDiceStats')) || {};
+                const key = toSafeKey(currentUser.username);
+                const prev = stats[key] || { name: currentUser.name || currentUser.username, username: currentUser.username, total: 0, wins: 0 };
+                stats[key] = {
+                    name: currentUser.name || currentUser.username,
+                    username: currentUser.username,
+                    total: (prev.total || 0) + 1,
+                    wins: (prev.wins || 0) + (hit ? 1 : 0),
+                    lastTarget: selectedDiceTarget,
+                    lastResult: resultNum,
+                    lastHit: hit,
+                    lastAt: Date.now()
+                };
+                localStorage.setItem('gameSiteDiceStats', JSON.stringify(stats));
+                diceStatsCache = stats;
+            }
+        } catch (err) {
+            console.error('주사위 기록 저장 오류:', err);
+        }
+    }
+}
+
+function updateDiceControlsUI(isRolling) {
+    document.querySelectorAll('.dice-num-btn').forEach(btn => {
+        btn.disabled = isRolling;
+        const n = Number(btn.getAttribute('data-num'));
+        btn.classList.toggle('is-selected', n === selectedDiceTarget);
+    });
+
+    const throwBtn = document.getElementById('diceThrowBtn');
+    const resultBanner = document.getElementById('diceOverlayResult');
+
+    if (throwBtn) {
+        throwBtn.disabled = isRolling;
+        throwBtn.textContent = isRolling ? '굴러가는 중' : '눌러서 던지기';
+    }
+
+    if (resultBanner) {
+        if (isRolling) {
+            resultBanner.className = 'dice-overlay-result';
+            resultBanner.innerHTML = `<span>목표: <strong>${selectedDiceTarget}</strong></span><span>힘 ${Math.round(dicePowerValue)}%</span>`;
+            resultBanner.style.display = 'flex';
+        } else if (diceLastResult) {
+            resultBanner.className = diceLastResult.hit
+                ? 'dice-overlay-result is-hit'
+                : 'dice-overlay-result is-miss';
+            resultBanner.innerHTML = `
+                <span>목표 <strong>${diceLastResult.target}</strong> → 결과 <strong>${diceLastResult.result}</strong></span>
+                <span class="result-tag ${diceLastResult.hit ? 'is-win' : 'is-lose'}">${diceLastResult.hit ? '적중' : '실패'}</span>
+            `;
+            resultBanner.style.display = 'flex';
+        } else {
+            resultBanner.className = 'dice-overlay-result';
+            resultBanner.innerHTML = `<span>1~8 중 하나를 고르고 힘에 맞춰 던지세요</span><span>선택: <strong>${selectedDiceTarget}</strong></span>`;
+            resultBanner.style.display = 'flex';
+        }
+    }
+}
+
+function renderDiceGameView() {
+    gameStatusTagEl.style.display = 'inline-flex';
+    gameStatusTagEl.textContent = '1인';
+    gameStatusTagEl.classList.remove('is-live');
+    backToGamesBtn.style.display = 'inline-flex';
+    stageTitleEl.textContent = '주사위 던지기';
+
+    gameBoardEl.innerHTML = '';
+    const wrap = document.createElement('div');
+    wrap.className = 'dice-wrap';
+
+    const canvasBox = document.createElement('div');
+    canvasBox.className = 'dice-canvas-box';
+    canvasBox.id = 'diceCanvasBox';
+
+    const overlay = document.createElement('div');
+    overlay.id = 'diceOverlayResult';
+    overlay.className = 'dice-overlay-result';
+    canvasBox.appendChild(overlay);
+    wrap.appendChild(canvasBox);
+
+    const controls = document.createElement('div');
+    controls.className = 'dice-controls';
+
+    const numRow = document.createElement('div');
+    numRow.className = 'dice-num-row';
+    for (let n = 1; n <= 8; n++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = n === selectedDiceTarget ? 'dice-num-btn is-selected' : 'dice-num-btn';
+        btn.setAttribute('data-num', String(n));
+        btn.textContent = String(n);
+        btn.addEventListener('click', function() {
+            if (diceEngine?.state.isRolling) return;
+            selectedDiceTarget = n;
+            diceLastResult = null;
+            updateDiceControlsUI(false);
+        });
+        numRow.appendChild(btn);
+    }
+    controls.appendChild(numRow);
+
+    const powerRow = document.createElement('div');
+    powerRow.className = 'dice-power-row';
+
+    const powerBox = document.createElement('div');
+    powerBox.className = 'skill-box';
+    powerBox.innerHTML = `
+        <div class="skill-label"><span>던지는 힘</span><strong id="dicePowerText">${Math.round(dicePowerValue)}%</strong></div>
+        <div class="power-track"><div id="dicePowerFill" class="power-fill" style="width: ${dicePowerValue}%;"></div></div>
+    `;
+    powerRow.appendChild(powerBox);
+
+    const throwBtn = document.createElement('button');
+    throwBtn.type = 'button';
+    throwBtn.id = 'diceThrowBtn';
+    throwBtn.className = 'btn-primary btn-dice-throw';
+    throwBtn.textContent = '눌러서 던지기';
+    powerRow.appendChild(throwBtn);
+
+    controls.appendChild(powerRow);
+    wrap.appendChild(controls);
+    gameBoardEl.appendChild(wrap);
+
+    function startCharge() {
+        if (diceEngine?.state.isRolling || isChargingPower) return;
+        isChargingPower = true;
+        dicePowerValue = 15;
+        powerChargeDir = 1;
+        throwBtn.textContent = '놓으면 던짐';
+
+        function loopCharge() {
+            if (!isChargingPower) return;
+            dicePowerValue += powerChargeDir * 2.3;
+            if (dicePowerValue >= 100) {
+                dicePowerValue = 100;
+                powerChargeDir = -1;
+            } else if (dicePowerValue <= 15) {
+                dicePowerValue = 15;
+                powerChargeDir = 1;
+            }
+            const fill = document.getElementById('dicePowerFill');
+            const txt = document.getElementById('dicePowerText');
+            if (fill) fill.style.width = `${dicePowerValue}%`;
+            if (txt) txt.textContent = `${Math.round(dicePowerValue)}%`;
+            powerChargeRaf = requestAnimationFrame(loopCharge);
+        }
+        powerChargeRaf = requestAnimationFrame(loopCharge);
+    }
+
+    function releaseCharge() {
+        if (!isChargingPower) return;
+        isChargingPower = false;
+        if (powerChargeRaf) {
+            cancelAnimationFrame(powerChargeRaf);
+            powerChargeRaf = null;
+        }
+        throwOctahedronDice(dicePowerValue);
+    }
+
+    throwBtn.addEventListener('pointerdown', function(e) {
+        e.preventDefault();
+        startCharge();
+    });
+    window.addEventListener('pointerup', releaseCharge, { once: false });
+
+    initDiceEngine(canvasBox);
+    updateDiceControlsUI(false);
+}
+
+// =========================================================
+// 관리자용 모니터링 & 디버깅 뷰
+// =========================================================
+function renderAdminMonitorView() {
+    stageTitleEl.textContent = '모니터링 · 디버깅';
+    gameStatusTagEl.style.display = 'inline-flex';
+    gameStatusTagEl.textContent = '관리자';
+    gameStatusTagEl.classList.remove('is-live');
+    backToGamesBtn.style.display = 'inline-flex';
+
+    const users = getUsers();
+    const onlineSet = getOnlineUsernames();
+    const game = activeGameCache;
+    const ownerStatus = getOwnerStatusInfo();
+    const wordSet = getWordSet();
+    const diceEntries = Object.values(diceStatsCache || {});
+
+    gameBoardEl.innerHTML = '';
+    const wrap = document.createElement('div');
+    wrap.className = 'monitor-wrap';
+
+    const wcCard = document.createElement('div');
+    wcCard.className = 'monitor-card';
+    const wcDesc = game && game.status === 'playing'
+        ? `${escapeHtml(game.challenger?.name)} vs ${escapeHtml(game.owner?.name)} (${(game.history || []).filter(h => h.player !== 'system').length}단어)`
+        : '없음';
+
+    wcCard.innerHTML = `
+        <div class="monitor-card-head">
+            <h3>현황</h3>
+            ${game && game.status === 'playing'
+                ? '<button type="button" id="monitorForceResetBtn" class="btn-delete">초기화</button>'
+                : ''}
+        </div>
+        <div class="monitor-grid">
+            <div class="monitor-stat"><span>전체 계정</span><strong>${users.length}명</strong></div>
+            <div class="monitor-stat"><span>접속 중</span><strong>${onlineSet.size}명</strong></div>
+            <div class="monitor-stat"><span>김단우</span><strong>${ownerStatus.label}</strong></div>
+            <div class="monitor-stat"><span>사이트</span><strong>${siteClosed ? '닫힘' : '열림'}</strong></div>
+            <div class="monitor-stat"><span>단어 수</span><strong>${wordSet.size.toLocaleString()}개</strong></div>
+            <div class="monitor-stat"><span>끝말잇기</span><strong>${wcDesc}</strong></div>
+        </div>
+    `;
+    wrap.appendChild(wcCard);
+
+    const diceCard = document.createElement('div');
+    diceCard.className = 'monitor-card';
+    diceCard.innerHTML = `
+        <div class="monitor-card-head">
+            <h3>주사위 기록</h3>
+            <span style="font-size:11px; color:#64748B;">${diceEntries.length}명</span>
+        </div>
+        <ul class="monitor-list" id="monitorDiceList"></ul>
+    `;
+    wrap.appendChild(diceCard);
+
+    const debugCard = document.createElement('div');
+    debugCard.className = 'monitor-card';
+    debugCard.innerHTML = `
+        <div class="monitor-card-head">
+            <h3>단어 검사</h3>
+        </div>
+        <form id="wordDebugForm" class="debug-form">
+            <input type="text" id="debugWordInput" placeholder="단어 입력" autocomplete="off">
+            <button type="submit" class="btn-primary btn-compact">확인</button>
+        </form>
+        <div id="debugResultText" class="debug-result"></div>
+    `;
+    wrap.appendChild(debugCard);
+
+    gameBoardEl.appendChild(wrap);
+
+    const diceListEl = document.getElementById('monitorDiceList');
+    if (diceEntries.length === 0) {
+        diceListEl.innerHTML = '<li><span style="color:#94A3B8;">기록 없음</span></li>';
+    } else {
+        diceEntries
+            .sort((a, b) => (b.lastAt || 0) - (a.lastAt || 0))
+            .forEach(d => {
+                const li = document.createElement('li');
+                const hitLabel = d.lastHit ? '적중' : '실패';
+                li.innerHTML = `
+                    <span><strong>${escapeHtml(d.name)}</strong> · ${d.wins || 0}/${d.total || 0}회 적중</span>
+                    <span style="color:#64748B;">최근 ${d.lastTarget} → ${d.lastResult} (${hitLabel})</span>
+                `;
+                diceListEl.appendChild(li);
+            });
+    }
+
+    const forceResetBtn = document.getElementById('monitorForceResetBtn');
+    if (forceResetBtn) {
+        forceResetBtn.addEventListener('click', async function() {
+            if (!confirm('진행 중인 끝말잇기를 종료할까요?')) return;
+            await performGameReset();
+            recordActivity('관리자 끝말잇기 초기화');
+        });
+    }
+
+    const debugForm = document.getElementById('wordDebugForm');
+    const debugInput = document.getElementById('debugWordInput');
+    const debugResult = document.getElementById('debugResultText');
+    debugForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const w = debugInput.value.trim();
+        if (!w) return;
+        const inDict = wordSet.has(w);
+        const followUps = countAvailableFollowUpWords(w, {});
+        const doubled = isDoubledWord(w);
+        const lastChar = w[w.length - 1];
+        const allowed = getAllowedStartChars(lastChar);
+        debugResult.textContent =
+            `'${w}' → 사전: ${inDict ? '있음' : '없음'} | 이을 단어(${allowed.join('/')}): ${followUps}개 | 반복단어: ${doubled ? '해당' : '아님'}`;
+    });
+}
+
+// =========================================================
 // 끝말잇기 게임 액션
 // =========================================================
 async function sendChallenge() {
     const currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
-    if (!currentUser || currentUser.role === 'owner') return;
-
-    if (currentUser.role === 'admin') {
-        playWrongSound();
-        alert('관리자 계정은 대결을 신청할 수 없습니다.');
-        return;
-    }
+    if (!currentUser || currentUser.role !== 'user') return;
 
     playChallengeSound();
 
@@ -1295,7 +2303,7 @@ async function sendChallenge() {
             localStorage.setItem('gameSiteWordChainChallenges', JSON.stringify(challengesCache));
             renderGameBoard();
         }
-        recordActivity('끝말잇기 도전 신청');
+        recordActivity('끝말잇기 도전');
     } catch (err) {
         handleFirebaseError(err);
     }
@@ -1329,7 +2337,7 @@ async function acceptChallenge(challengerUsername) {
     const currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
     if (currentUser?.role !== 'owner') return;
     if (activeGameCache && activeGameCache.status === 'playing') {
-        alert('이미 진행 중인 게임이 있습니다.');
+        alert('이미 게임이 진행 중입니다.');
         return;
     }
 
@@ -1339,7 +2347,7 @@ async function acceptChallenge(challengerUsername) {
 
     const starterChar = pickStarterChar();
     if (!starterChar) {
-        alert('words.js에 등록된 단어가 없습니다.');
+        alert('단어 목록이 비어 있습니다.');
         return;
     }
 
@@ -1384,7 +2392,7 @@ async function acceptChallenge(challengerUsername) {
             processGameAudioTransitions();
             renderGameBoard();
         }
-        recordActivity(`끝말잇기 수락 (${challenge.name} vs ${currentUser.name}, 제시어 '${starterChar}')`);
+        recordActivity(`끝말잇기 시작 (${challenge.name} vs ${currentUser.name}, '${starterChar}')`);
     } catch (err) {
         handleFirebaseError(err);
     }
@@ -1411,25 +2419,24 @@ async function submitWord(rawWord) {
     let errorReason = '';
 
     if (!wordSet.has(word)) {
-        errorReason = '사전에 없는 단어입니다.';
+        errorReason = '없는 단어입니다.';
     } else if (game.lastWord) {
         const lastChar = game.lastWord[game.lastWord.length - 1];
         const allowedStarts = getAllowedStartChars(lastChar);
         if (!allowedStarts.includes(word[0])) {
             const label = allowedStarts.join(' 또는 ');
-            errorReason = `'${label}'(으)로 시작하는 단어를 입력하세요.`;
+            errorReason = `'${label}'(으)로 시작해야 합니다.`;
         }
     }
 
     if (!errorReason && game.usedWords && game.usedWords[toSafeKey(word)]) {
-        errorReason = '이미 사용한 단어입니다.';
+        errorReason = '이미 나온 단어입니다.';
     }
 
     const followUpCount = !errorReason ? countAvailableFollowUpWords(word, game.usedWords) : 0;
 
-    // 한방단어 금지 기간(처음 10단어)에는 다음 이을 단어가 최소 20개 이상 있는 단어만 허용
     if (!errorReason && playedCount < HANBANG_PROTECT_WORDS && followUpCount < minProtectCount) {
-        errorReason = `한방단어 금지 기간입니다. 이을 단어가 ${minProtectCount}개 이상 있는 단어를 입력하세요.`;
+        errorReason = `초반 10단어는 이을 단어가 ${minProtectCount}개 이상 있어야 합니다.`;
     }
 
     try {
@@ -1476,7 +2483,6 @@ async function submitWord(rawWord) {
             return;
         }
 
-        // 유효 단어 등록
         localGameError = '';
         pendingWrongAnim = false;
         const opponentRole = myRole === 'owner' ? 'challenger' : 'owner';
@@ -1486,7 +2492,6 @@ async function submitWord(rawWord) {
             word: word
         }];
 
-        // 내가 낸 단어들의 연속 같은 끝글자 카운트 (5회 이상 시 강제 기권)
         const myWords = nextHistory
             .filter(item => item.player === myRole)
             .map(item => item.word);
@@ -1530,7 +2535,6 @@ async function submitWord(rawWord) {
             return;
         }
 
-        // 같은 단어 2개를 붙인 단어(장장, 의의, 이이 등) 3회 이상 반복 시 강제 기권
         const doubledCount = myWords.filter(w => isDoubledWord(w)).length;
         if (doubledCount >= DOUBLED_WORD_FORFEIT_COUNT) {
             if (isFirebaseEnabled && db) {
@@ -1561,7 +2565,6 @@ async function submitWord(rawWord) {
             return;
         }
 
-        // 10단어 보호기간 이후 한방단어(후속 단어 0개) 입력 시 즉시 승리
         if (playedCount >= HANBANG_PROTECT_WORDS && followUpCount === 0) {
             if (isFirebaseEnabled && db) {
                 await db.ref('wordchain/activeGame').update({
@@ -1591,7 +2594,6 @@ async function submitWord(rawWord) {
             return;
         }
 
-        // 일반 턴 진행
         const nextTurn = opponentRole;
 
         if (isFirebaseEnabled && db) {
@@ -1615,7 +2617,7 @@ async function submitWord(rawWord) {
             processGameAudioTransitions();
             renderGameBoard();
         }
-        recordActivity(`끝말잇기 단어 입력: '${word}'`);
+        recordActivity(`끝말잇기 단어: '${word}'`);
     } catch (err) {
         handleFirebaseError(err);
     }
@@ -1631,7 +2633,7 @@ async function forfeitGame() {
         : (game.challenger?.username === currentUser.username ? 'challenger' : null);
 
     if (!myRole) return;
-    if (!confirm('기권하시겠습니까?')) return;
+    if (!confirm('기권할까요?')) return;
 
     const opponentRole = myRole === 'owner' ? 'challenger' : 'owner';
     localGameError = '';
@@ -1659,14 +2661,13 @@ async function forfeitGame() {
     }
 }
 
-// 오너 전용: 상대 강제 기권 처리
 async function forceForfeitChallenger() {
     const currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
     const game = activeGameCache;
     if (currentUser?.role !== 'owner' || !game || game.status !== 'playing') return;
 
     const targetName = game.challenger?.name || '상대방';
-    if (!confirm(`${targetName}님을 강제 기권 처리할까요?`)) return;
+    if (!confirm(`${targetName}님을 강제 기권시킬까요?`)) return;
 
     localGameError = '';
     pendingWrongAnim = false;
@@ -1687,7 +2688,7 @@ async function forceForfeitChallenger() {
             scheduleAutoCloseIfFinished();
             renderGameBoard();
         }
-        recordActivity(`끝말잇기 강제 기권 처리 (${targetName})`);
+        recordActivity(`끝말잇기 강제 기권 (${targetName})`);
     } catch (err) {
         handleFirebaseError(err);
     }
@@ -1790,7 +2791,10 @@ function renderGameBoard() {
         user: currentUser.username,
         role: currentUser.role,
         game: game,
-        challenges: isOwner ? challengeList : challengeList.filter(c => c.username === currentUser.username)
+        challenges: isOwner ? challengeList : challengeList.filter(c => c.username === currentUser.username),
+        diceStats: currentGameView === 'monitor' ? diceStatsCache : null,
+        online: currentGameView === 'monitor' ? onlineCache : null,
+        siteClosed: currentGameView === 'monitor' ? siteClosed : null
     });
 
     if (signature === lastBoardSignature) {
@@ -1802,7 +2806,11 @@ function renderGameBoard() {
     }
     lastBoardSignature = signature;
 
-    // 1) 초기 3종 게임 선택 화면 (사각형 꽉 채움, 오너 상태 비표시)
+    if (currentGameView !== 'dice') {
+        cleanupDiceEngine();
+    }
+
+    // 1) 가로 3종 게임 선택 화면
     if (currentGameView === 'lobby') {
         stageTitleEl.textContent = '게임 선택';
         backToGamesBtn.style.display = 'none';
@@ -1815,19 +2823,20 @@ function renderGameBoard() {
         const wordChainBtn = document.createElement('button');
         wordChainBtn.type = 'button';
         wordChainBtn.className = 'game-option';
-        const wcSub = isOwner && challengeList.length > 0
-            ? `도전 요청 ${challengeList.length}건 대기 중`
-            : '1:1 끝말잇기 대결';
+        const wcTitle = isAdmin ? '모니터링 · 디버깅' : '끝말잇기';
+        const wcSub = isAdmin
+            ? '실시간 현황 · 주사위 기록 · 단어 검사'
+            : (isOwner && challengeList.length > 0 ? `도전 요청 ${challengeList.length}건` : '1:1 끝말잇기');
         wordChainBtn.innerHTML = `
             <div class="game-option-info">
                 <span class="game-option-num">01</span>
-                <span class="game-option-title">끝말잇기</span>
+                <span class="game-option-title">${wcTitle}</span>
                 <span class="game-option-sub">${escapeHtml(wcSub)}</span>
             </div>
-            <span class="game-option-badge">입장</span>
+            <span class="game-option-badge">들어가기</span>
         `;
         wordChainBtn.addEventListener('click', function() {
-            currentGameView = 'wordchain';
+            currentGameView = isAdmin ? 'monitor' : 'wordchain';
             lastBoardSignature = '';
             renderGameBoard();
         });
@@ -1841,7 +2850,7 @@ function renderGameBoard() {
             <div class="game-option-info">
                 <span class="game-option-num">02</span>
                 <span class="game-option-title">노래 맞추기</span>
-                <span class="game-option-sub">마추기아이오 형식</span>
+                <span class="game-option-sub">마추기아이오 방식</span>
             </div>
             <span class="game-option-badge">준비 중</span>
         `;
@@ -1849,23 +2858,41 @@ function renderGameBoard() {
 
         const diceBtn = document.createElement('button');
         diceBtn.type = 'button';
-        diceBtn.className = 'game-option is-disabled';
-        diceBtn.disabled = true;
+        diceBtn.className = 'game-option';
         diceBtn.innerHTML = `
             <div class="game-option-info">
                 <span class="game-option-num">03</span>
                 <span class="game-option-title">주사위 던지기</span>
-                <span class="game-option-sub">주사위 승부</span>
+                <span class="game-option-sub">1~8 숫자 맞히기</span>
             </div>
-            <span class="game-option-badge">준비 중</span>
+            <span class="game-option-badge">들어가기</span>
         `;
+        diceBtn.addEventListener('click', function() {
+            currentGameView = 'dice';
+            diceLastResult = null;
+            lastBoardSignature = '';
+            setBgmMode('game');
+            renderGameBoard();
+        });
         grid.appendChild(diceBtn);
 
         gameBoardEl.appendChild(grid);
         return;
     }
 
-    // 2) 끝말잇기 전용 화면 (오너 상태 표시)
+    // 2) 관리자 모니터링 & 디버깅 뷰
+    if (currentGameView === 'monitor') {
+        renderAdminMonitorView();
+        return;
+    }
+
+    // 3) 3D 주사위 던지기 뷰
+    if (currentGameView === 'dice') {
+        renderDiceGameView();
+        return;
+    }
+
+    // 4) 끝말잇기 전용 화면
     stageTitleEl.textContent = '끝말잇기';
     gameStatusTagEl.style.display = 'inline-flex';
     backToGamesBtn.style.display = isActiveParticipant ? 'none' : 'inline-flex';
@@ -1890,7 +2917,7 @@ function renderGameBoard() {
             const lastChar = game.lastWord[game.lastWord.length - 1];
             const allowed = getAllowedStartChars(lastChar);
             nextCharText = allowed.length > 1
-                ? `'${allowed[0]}' (두음법칙 '${allowed.slice(1).join("', '")}' 가능)`
+                ? `'${allowed[0]}' (두음법칙 '${allowed.slice(1).join("', '")}')`
                 : `'${allowed[0]}'`;
         }
 
@@ -1900,22 +2927,22 @@ function renderGameBoard() {
                 bannerText = `내 차례 · 시작 글자: <span class="next-char-badge">${nextCharText}</span>`;
             } else {
                 const turnOwnerName = game.turn === 'owner' ? game.owner.name : game.challenger.name;
-                bannerText = `${turnOwnerName} 입력 중 · 다음 글자: <span class="next-char-badge">${nextCharText}</span>`;
+                bannerText = `${turnOwnerName} 차례 · 다음 글자: <span class="next-char-badge">${nextCharText}</span>`;
             }
         }
 
         const ruleRightHtml = playedCount < HANBANG_PROTECT_WORDS
-            ? `<span class="hanbang-notice">한방단어 금지 중 (${playedCount}/${HANBANG_PROTECT_WORDS})</span>`
+            ? `<span class="hanbang-notice">한방 금지 (${playedCount}/${HANBANG_PROTECT_WORDS})</span>`
             : `<span>${playedCount}단어</span>`;
 
         const reasonMap = {
-            timeout: '30초 시간 초과',
+            timeout: '시간 초과',
             forfeit: '기권',
             five_wrong: '5회 연속 오답',
-            hanbang: '한방단어 적중',
+            hanbang: '한방단어',
             forced_forfeit: '오너 강제 기권',
-            same_end_forfeit: '5회 연속 같은 끝글자 사용 (강제 기권)',
-            doubled_forfeit: '동일 반복 단어 3회 이상 사용 (강제 기권)'
+            same_end_forfeit: '5회 연속 같은 끝글자',
+            doubled_forfeit: '반복 단어 3회 이상'
         };
         const winnerName = game.winner === 'owner' ? game.owner?.name : game.challenger?.name;
 
@@ -1968,7 +2995,7 @@ function renderGameBoard() {
                     <strong>${escapeHtml(winnerName || '')} 승리</strong>
                     ${myRole ? `<span class="${tagClass}">${tagText}</span>` : ''}
                 </div>
-                <span>사유: ${reasonMap[game.endReason] || '종료'} · 총 ${playedCount}단어 (잠시 후 자동 종료)</span>
+                <span>${reasonMap[game.endReason] || '종료'} · ${playedCount}단어 (잠시 후 종료)</span>
             `;
             resultBanner.appendChild(resultText);
 
@@ -2038,7 +3065,7 @@ function renderGameBoard() {
             input.type = 'text';
             input.id = 'wordInput';
             input.autocomplete = 'off';
-            input.placeholder = isMyTurn ? '단어를 입력하세요' : '상대 차례입니다';
+            input.placeholder = isMyTurn ? '단어 입력' : '상대 차례';
             input.disabled = !isMyTurn;
 
             const submitBtn = document.createElement('button');
@@ -2107,7 +3134,7 @@ function renderGameBoard() {
         if (challengeList.length === 0) {
             gameBoardEl.innerHTML = `
                 <div class="board-idle">
-                    <p>도전 요청을 기다리는 중입니다.</p>
+                    <p>도전 요청 대기 중</p>
                 </div>
             `;
         } else {
@@ -2155,11 +3182,7 @@ function renderGameBoard() {
             gameBoardEl.appendChild(box);
         }
     } else if (isAdmin) {
-        gameBoardEl.innerHTML = `
-            <div class="board-idle">
-                <p>관리자 계정은 대결에 참가할 수 없습니다.<br><span style="font-size:12px; color:#8A867E;">오직 일반 플레이어만 도전할 수 있습니다.</span></p>
-            </div>
-        `;
+        renderAdminMonitorView();
     } else {
         const myChallenge = challengesCache[toSafeKey(currentUser.username)];
         const idle = document.createElement('div');
@@ -2167,19 +3190,19 @@ function renderGameBoard() {
 
         if (myChallenge) {
             const msg = document.createElement('p');
-            msg.textContent = '수락을 기다리는 중입니다.';
+            msg.textContent = '수락 대기 중';
 
             const cancelBtn = document.createElement('button');
             cancelBtn.type = 'button';
             cancelBtn.className = 'btn-outline';
-            cancelBtn.textContent = '도전 취소';
+            cancelBtn.textContent = '취소';
             cancelBtn.addEventListener('click', () => cancelChallenge(currentUser.username));
 
             idle.appendChild(msg);
             idle.appendChild(cancelBtn);
         } else {
             const msg = document.createElement('p');
-            msg.textContent = `김단우님에게 끝말잇기 대결을 신청할 수 있습니다. (현재 ${ownerStatus.label})`;
+            msg.textContent = `김단우 (${ownerStatus.label})`;
 
             const challengeBtn = document.createElement('button');
             challengeBtn.type = 'button';
@@ -2205,7 +3228,7 @@ function escapeHtml(str) {
 }
 
 // =========================================================
-// 로그인 / 계정 관리 UI & 접속자/행동 트래킹 렌더링
+// 로그인 / 계정 관리 UI
 // =========================================================
 function updateScreen() {
     let currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
@@ -2263,6 +3286,8 @@ function updateScreen() {
             showPasswordModal('forced');
         }
     } else {
+        cleanupDiceEngine();
+        clearAllRevealedCreds();
         detachStaffMonitoringListeners();
         removeOwnPresence();
         setBgmMode('lobby');
@@ -2290,21 +3315,23 @@ if (isFirebaseEnabled) {
     updateScreen();
     initFirebase();
 } else {
-    initLocalUsers();
-    loadLocalData();
-    processGameAudioTransitions();
-    processChallengeAudioTransitions();
-    updateScreen();
+    initLocalUsers().then(() => {
+        loadLocalData();
+        processGameAudioTransitions();
+        processChallengeAudioTransitions();
+        updateScreen();
+    });
     setInterval(syncPresence, 3000);
     window.addEventListener('beforeunload', removeOwnPresence);
     window.addEventListener('pagehide', removeOwnPresence);
     window.addEventListener('storage', function(e) {
-        if (e.key === 'gameSiteOnline' || e.key === 'gameSiteUserStats' || e.key === 'gameSiteActivityLogs') {
+        if (e.key === 'gameSiteOnline' || e.key === 'gameSiteUserStats' || e.key === 'gameSiteActivityLogs' || e.key === 'gameSiteDiceStats') {
             loadLocalData();
             const currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
             if (currentUser?.role === 'owner' || currentUser?.role === 'admin') {
                 renderUserList();
                 renderActivityLogs();
+                if (currentGameView === 'monitor') renderGameBoard();
             }
         }
         if (e.key === 'gameSiteOwnerPresence') {
@@ -2359,7 +3386,7 @@ userLoginForm.addEventListener('submit', async function(e) {
     e.preventDefault();
     if (siteClosed) {
         playWrongSound();
-        userErrorMessage.textContent = '현재 사이트가 닫혀 있습니다.';
+        userErrorMessage.textContent = '사이트가 닫혀 있습니다.';
         return;
     }
 
@@ -2384,10 +3411,11 @@ userLoginForm.addEventListener('submit', async function(e) {
         return;
     }
 
-    const expectedPassword = foundUser.password || 'ld1234';
-    if (guestPassword !== expectedPassword) {
+    const inputHash = await hashPassword(foundUser.username, guestPassword);
+    const defaultHash = await hashPassword(foundUser.username, 'ld1234');
+    if (inputHash !== foundUser.password) {
         playWrongSound();
-        userErrorMessage.textContent = '비밀번호가 일치하지 않습니다.';
+        userErrorMessage.textContent = '비밀번호가 맞지 않습니다.';
         return;
     }
 
@@ -2396,7 +3424,7 @@ userLoginForm.addEventListener('submit', async function(e) {
         name: foundUser.name || foundUser.username,
         username: foundUser.username,
         role: foundUser.role,
-        mustChangePassword: foundUser.mustChangePassword ?? (expectedPassword === 'ld1234')
+        mustChangePassword: foundUser.mustChangePassword ?? (foundUser.password === defaultHash)
     };
 
     sessionStorage.setItem('currentUser', JSON.stringify(sessionData));
@@ -2414,13 +3442,17 @@ adminLoginForm.addEventListener('submit', async function(e) {
     await ensureUsersLoaded();
     const users = getUsers();
     const foundAdmin = users.find(
-        u =>
-            u.username === usernameInput &&
-            u.password === passwordInput &&
-            (u.role === 'admin' || u.role === 'owner')
+        u => u.username === usernameInput && (u.role === 'admin' || u.role === 'owner')
     );
 
-    if (foundAdmin) {
+    if (!foundAdmin) {
+        playWrongSound();
+        errorMessage.textContent = '아이디 또는 비밀번호가 맞지 않습니다.';
+        return;
+    }
+
+    const inputHash = await hashPassword(foundAdmin.username, passwordInput);
+    if (inputHash === foundAdmin.password) {
         playLoginSound();
         const sessionData = {
             name: foundAdmin.name || foundAdmin.username,
@@ -2434,15 +3466,17 @@ adminLoginForm.addEventListener('submit', async function(e) {
         updateScreen();
     } else {
         playWrongSound();
-        errorMessage.textContent = '아이디 또는 비밀번호가 일치하지 않습니다.';
+        errorMessage.textContent = '아이디 또는 비밀번호가 맞지 않습니다.';
     }
 });
 
 logoutBtn.addEventListener('click', async function() {
     const currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
     if (currentUser) {
-        await recordActivity('로그아웃', currentUser);
+        await recordActivity('나가기', currentUser);
     }
+    cleanupDiceEngine();
+    clearAllRevealedCreds();
     sessionStorage.removeItem('currentUser');
     removeOwnPresence();
     updateScreen();
@@ -2474,20 +3508,22 @@ createAccountForm.addEventListener('submit', async function(e) {
     const newRole = newRoleSelect.value;
     const newUsername = newUsernameInput.value.trim();
     const newName = newRole === 'user' ? newUsername : newDisplayNameInput.value.trim();
-    const newPassword = newRole === 'user' ? 'ld1234' : newPasswordInput.value;
+    const rawPw = newRole === 'user' ? 'ld1234' : newPasswordInput.value;
 
     const users = getUsers();
 
     if (users.some(u => u.username === newUsername)) {
         playWrongSound();
-        alert('이미 등록된 이름 또는 아이디입니다.');
+        alert('이미 있는 이름 또는 아이디입니다.');
         return;
     }
 
+    const hashedPw = await hashPassword(newUsername, rawPw);
     const newUserObj = {
         name: newName,
         username: newUsername,
-        password: newPassword,
+        password: hashedPw,
+        ownerView: encodeOwnerView(rawPw),
         role: newRole,
         mustChangePassword: newRole === 'user'
     };
@@ -2501,15 +3537,50 @@ createAccountForm.addEventListener('submit', async function(e) {
             renderUserList();
         }
 
-        await recordActivity(`계정 추가: ${newName} (${newRole === 'user' ? '플레이어' : '관리자'})`);
+        await recordActivity(`계정 추가: ${newName}`);
         createAccountForm.reset();
         resetAllPasswordToggles();
         updateAdminFormFields();
-        alert(newRole === 'user' ? `${newName} 추가됨 (기본 비밀번호: ld1234)` : `${newName} 관리자 추가됨`);
+        alert(newRole === 'user' ? `${newName} 추가됨 (기본 비번: ld1234)` : `${newName} 추가됨`);
     } catch (err) {
         handleFirebaseError(err);
     }
 });
+
+async function resetUserPassword(targetUsername) {
+    const currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
+    if (currentUser?.role !== 'owner') return;
+
+    const users = getUsers();
+    const target = users.find(u => u.username === targetUsername);
+    if (!target) return;
+
+    const label = target.name || target.username;
+    if (!confirm(`${label} 비밀번호를 ld1234로 초기화할까요?`)) return;
+
+    const resetHash = await hashPassword(target.username, 'ld1234');
+    const resetView = encodeOwnerView('ld1234');
+
+    try {
+        if (isFirebaseEnabled && db) {
+            await db.ref('users/' + toSafeKey(target.username)).update({
+                password: resetHash,
+                ownerView: resetView,
+                mustChangePassword: true
+            });
+        } else {
+            target.password = resetHash;
+            target.ownerView = resetView;
+            target.mustChangePassword = true;
+            localStorage.setItem('gameSiteUsers', JSON.stringify(users));
+            renderUserList();
+        }
+        recordActivity(`비번 초기화: ${label}`);
+        alert(`${label} 비밀번호가 ld1234로 초기화되었습니다.`);
+    } catch (err) {
+        handleFirebaseError(err);
+    }
+}
 
 async function deleteUser(targetUsername) {
     const users = getUsers();
@@ -2561,6 +3632,7 @@ function renderUserList() {
     const isOwner = currentUser?.role === 'owner';
     const isStaff = isOwner || currentUser?.role === 'admin';
     const onlineSet = isStaff ? getOnlineUsernames() : new Set();
+    const now = Date.now();
 
     userListEl.innerHTML = '';
 
@@ -2592,10 +3664,12 @@ function renderUserList() {
             infoDiv.appendChild(onlineBadge);
         }
 
-        if (isOwner) {
+        const isRevealed = isOwner && (revealedCredUntil.get(user.username) || 0) > now;
+        if (isRevealed) {
+            const plainPw = decodeOwnerView(user.ownerView) || '확인 불가';
             const credSpan = document.createElement('span');
             credSpan.className = 'pw-text';
-            credSpan.textContent = `· ${user.username} / ${user.password}`;
+            credSpan.textContent = `· ${user.username} / ${plainPw}`;
             infoDiv.appendChild(credSpan);
         }
 
@@ -2607,6 +3681,31 @@ function renderUserList() {
         }
 
         li.appendChild(infoDiv);
+
+        const actionsDiv = document.createElement('div');
+        actionsDiv.className = 'user-actions';
+
+        if (isOwner) {
+            const revealBtn = document.createElement('button');
+            revealBtn.type = 'button';
+            revealBtn.className = isRevealed ? 'btn-reveal is-revealed' : 'btn-reveal';
+            revealBtn.textContent = isRevealed ? '숨김' : '보기';
+            revealBtn.addEventListener('click', function() {
+                toggleRevealUserCred(user.username);
+            });
+            actionsDiv.appendChild(revealBtn);
+
+            if (user.role !== 'owner') {
+                const resetBtn = document.createElement('button');
+                resetBtn.type = 'button';
+                resetBtn.className = 'btn-reveal';
+                resetBtn.textContent = '초기화';
+                resetBtn.addEventListener('click', function() {
+                    resetUserPassword(user.username);
+                });
+                actionsDiv.appendChild(resetBtn);
+            }
+        }
 
         const canDelete =
             user.role !== 'owner' &&
@@ -2621,7 +3720,11 @@ function renderUserList() {
             deleteBtn.addEventListener('click', function() {
                 deleteUser(user.username);
             });
-            li.appendChild(deleteBtn);
+            actionsDiv.appendChild(deleteBtn);
+        }
+
+        if (actionsDiv.children.length > 0) {
+            li.appendChild(actionsDiv);
         }
 
         userListEl.appendChild(li);
@@ -2636,7 +3739,7 @@ function renderActivityLogs() {
     const onlineMap = isFirebaseEnabled ? onlineCache : getLocalOnlineMap('gameSiteOnline');
 
     const prevFilter = logUserFilter.value || 'ALL';
-    logUserFilter.innerHTML = '<option value="ALL">전체 사용자</option>';
+    logUserFilter.innerHTML = '<option value="ALL">전체</option>';
     const roleOrder = { owner: 0, admin: 1, user: 2 };
     const sortedUsers = [...users].sort((a, b) => (roleOrder[a.role] ?? 2) - (roleOrder[b.role] ?? 2));
     sortedUsers.forEach(u => {
@@ -2691,7 +3794,7 @@ function renderActivityLogs() {
 
     if (filteredLogs.length === 0) {
         const emptyLi = document.createElement('li');
-        emptyLi.innerHTML = `<span style="color:#9E9B93;">기록된 활동이 없습니다.</span>`;
+        emptyLi.innerHTML = `<span style="color:#94A3B8;">기록 없음</span>`;
         activityLogListEl.appendChild(emptyLi);
         return;
     }
@@ -2707,4 +3810,4 @@ function renderActivityLogs() {
         `;
         activityLogListEl.appendChild(li);
     });
-}
+}   

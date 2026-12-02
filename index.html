@@ -1,3 +1,4 @@
+<!-- index.html -->
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -8,7 +9,7 @@
 </head>
 <body>
     <div class="tablet-frame">
-        <!-- 1. 로그인 화면 -->
+        <!-- 로그인 화면 -->
         <div id="loginView" class="login-wrap">
             <div class="login-editorial">
                 <div class="title-lockup">
@@ -23,11 +24,11 @@
             <div class="login-pane">
                 <div id="userLoginSection" class="auth-box">
                     <div class="pane-head">
-                        <h2>플레이어 입장</h2>
+                        <h2>입장</h2>
                     </div>
 
                     <div id="siteClosedNotice" class="closed-banner" style="display: none;">
-                        현재 사이트가 닫혀 있어 입장할 수 없습니다.
+                        현재 닫혀 있어 들어갈 수 없습니다.
                     </div>
 
                     <form id="userLoginForm">
@@ -43,13 +44,13 @@
                             </div>
                         </div>
                         <p id="userErrorMessage" class="error-msg"></p>
-                        <button type="submit" id="userLoginSubmitBtn" class="btn-primary">입장하기</button>
+                        <button type="submit" id="userLoginSubmitBtn" class="btn-primary">들어가기</button>
                     </form>
                 </div>
 
                 <div id="adminLoginSection" class="auth-box" style="display: none;">
                     <div class="pane-head">
-                        <h2>관리자 로그인</h2>
+                        <h2>관리자</h2>
                     </div>
 
                     <form id="adminLoginForm">
@@ -74,7 +75,7 @@
             <button type="button" id="showAdminLoginBtn" class="btn-corner">관리자</button>
         </div>
 
-        <!-- 2. 메인 화면 -->
+        <!-- 메인 화면 -->
         <div id="mainView" style="display: none;">
             <div class="main-layout">
                 <header class="topbar">
@@ -85,8 +86,8 @@
                     <div class="user-bar">
                         <span id="userDisplay" class="user-name"></span>
                         <button type="button" id="siteLockBtn" class="btn-outline" style="display: none;">사이트 닫기</button>
-                        <button type="button" id="openChangePwBtn" class="btn-outline">비밀번호 변경</button>
-                        <button type="button" id="logoutBtn" class="btn-outline">로그아웃</button>
+                        <button type="button" id="openChangePwBtn" class="btn-outline">비번 변경</button>
+                        <button type="button" id="logoutBtn" class="btn-outline">나가기</button>
                     </div>
                 </header>
 
@@ -108,18 +109,18 @@
                     <aside id="adminPanel" class="admin-panel" style="display: none;">
                         <div class="admin-layout">
                             <div class="admin-tabs">
-                                <button type="button" id="tabUsersBtn" class="admin-tab is-active">계정 관리</button>
-                                <button type="button" id="tabLogsBtn" class="admin-tab">접속·활동 기록</button>
+                                <button type="button" id="tabUsersBtn" class="admin-tab is-active">계정</button>
+                                <button type="button" id="tabLogsBtn" class="admin-tab">접속 기록</button>
                             </div>
 
-                            <!-- 탭 1: 계정 관리 -->
+                            <!-- 탭 1: 계정 -->
                             <div id="usersTabContent" class="tab-pane is-active">
                                 <form id="createAccountForm" class="admin-form">
                                     <select id="newRole">
-                                        <option value="user">플레이어</option>
+                                        <option value="user">학생</option>
                                         <option value="admin">관리자</option>
                                     </select>
-                                    <input type="text" id="newDisplayName" placeholder="표시 이름" autocomplete="off" style="display: none;">
+                                    <input type="text" id="newDisplayName" placeholder="이름" autocomplete="off" style="display: none;">
                                     <input type="text" id="newUsername" placeholder="이름" autocomplete="off" required>
                                     <div id="newPasswordWrap" class="pw-wrap admin-pw-wrap" style="display: none;">
                                         <input type="password" id="newPassword" placeholder="비밀번호" autocomplete="new-password">
@@ -131,18 +132,18 @@
                                 <ul id="userList" class="user-list"></ul>
                             </div>
 
-                            <!-- 탭 2: 접속·활동 기록 -->
+                            <!-- 탭 2: 접속 기록 -->
                             <div id="logsTabContent" class="tab-pane">
                                 <div class="log-filter-bar">
                                     <select id="logUserFilter">
-                                        <option value="ALL">전체 사용자</option>
+                                        <option value="ALL">전체</option>
                                     </select>
                                 </div>
 
-                                <div class="log-section-title">접속 현황 및 IP</div>
+                                <div class="log-section-title">접속 현황 · IP</div>
                                 <ul id="userStatsList" class="stats-list"></ul>
 
-                                <div class="log-section-title">행동 기록</div>
+                                <div class="log-section-title">기록</div>
                                 <ul id="activityLogList" class="activity-list"></ul>
                             </div>
                         </div>
@@ -151,7 +152,7 @@
             </div>
         </div>
 
-        <!-- 3. 비밀번호 변경 모달 -->
+        <!-- 비밀번호 변경 모달 -->
         <div id="passwordModal" class="modal-overlay" style="display: none;">
             <div class="modal-card">
                 <div class="modal-head">
@@ -169,20 +170,20 @@
                     <div class="field">
                         <label for="newPasswordInput">새 비밀번호</label>
                         <div class="pw-wrap">
-                            <input type="password" id="newPasswordInput" placeholder="새 비밀번호 입력" autocomplete="new-password" required>
+                            <input type="password" id="newPasswordInput" placeholder="새 비밀번호" autocomplete="new-password" required>
                             <button type="button" class="btn-pw-toggle" data-target="newPasswordInput">보기</button>
                         </div>
                     </div>
                     <div class="field">
-                        <label for="confirmPasswordInput">새 비밀번호 확인</label>
+                        <label for="confirmPasswordInput">비밀번호 확인</label>
                         <div class="pw-wrap">
-                            <input type="password" id="confirmPasswordInput" placeholder="새 비밀번호 다시 입력" autocomplete="new-password" required>
+                            <input type="password" id="confirmPasswordInput" placeholder="다시 입력" autocomplete="new-password" required>
                             <button type="button" class="btn-pw-toggle" data-target="confirmPasswordInput">보기</button>
                         </div>
                     </div>
                     <p id="pwModalError" class="error-msg"></p>
                     <div class="modal-actions">
-                        <button type="submit" class="btn-primary">변경 완료</button>
+                        <button type="submit" class="btn-primary">저장</button>
                         <button type="button" id="closePwModalBtn" class="btn-ghost">취소</button>
                     </div>
                 </form>
@@ -190,6 +191,7 @@
         </div>
     </div>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-database-compat.js"></script>
     <script src="words.js"></script>
